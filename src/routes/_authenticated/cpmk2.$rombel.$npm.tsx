@@ -12,7 +12,7 @@ type Cpmk2Student = {
 
 export const Route = createFileRoute("/_authenticated/cpmk2/$rombel/$npm")({
   head: () =>
-    pageHead("Form penilaian CPMK 2", "Isi dan sahkan penilaian Tahap II (basis data) mahasiswa."),
+    pageHead("Form penilaian Tugas 2", "Isi dan sahkan penilaian Tugas 2 (basis data) mahasiswa."),
   loader: ({ params }) =>
     protect(async () => {
       const students = await api<Cpmk2Student[]>("/cpmk2/students");

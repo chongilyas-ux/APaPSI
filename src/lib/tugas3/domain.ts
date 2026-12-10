@@ -125,7 +125,7 @@ const criterionRows: AspectRow[] = [
     10,
     [[9, 10], [7, 8], [4, 6], [0, 3]],
     [
-      "Fitur pada desain mencakup kebutuhan pengguna dan use case dari tahap I. Field pada form input/output sesuai dengan kolom tabel basis data tahap II.",
+      "Fitur pada desain mencakup kebutuhan pengguna dan use case dari Tugas 1. Field pada form input/output sesuai dengan kolom tabel basis data Tugas 2.",
       "Sebagian besar sudah sesuai, tetapi ada beberapa fitur atau field yang belum sesuai.",
       "Banyak fitur atau field yang tidak sesuai dengan kebutuhan atau basis data.",
       "Desain tidak berkaitan dengan kebutuhan dan basis data studi kasus.",
@@ -207,7 +207,7 @@ export const TUGAS3_VIOLATIONS: Violation[] = [
   { code: "P8", name: "Tidak hadir praktikum tanpa keterangan.", penalty: 2 },
 ];
 
-export const TUGAS3_LABEL = "Tugas 3 - Tahap III (Perancangan Antarmuka Pengguna/UI/UX)";
+export const TUGAS3_LABEL = "Tugas 3 - Perancangan antarmuka pengguna (UI/UX)";
 
 // Kelompok utama: A (Administrasi, 20), B (Substansi, 55), C (Tata Tulis, 5), D (Sikap, 20).
 export const TUGAS3_GROUPS: RubricGroup[] = [

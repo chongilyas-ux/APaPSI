@@ -53,7 +53,7 @@ export default function Tugas3Students() {
     <>
       <PageHeading
         title="Penilaian Tugas 3"
-        description="Tahap III - Perancangan Antarmuka Pengguna (UI/UX) minggu ke-10 dan ke-11."
+        description="Tugas 3 - Perancangan antarmuka pengguna (UI/UX), minggu ke-10 dan ke-11."
         action={
           <Button variant="secondary" onClick={exportScores} disabled={busy || !students.length}>
             {busy ? <Spinner /> : <Download size={14} />}Unduh Excel
@@ -157,7 +157,7 @@ export default function Tugas3Students() {
         <Empty title="Tidak ada mahasiswa" description="Predikat pencarian/filter tidak cocok dengan daftar mahasiswa aktif." />
       )}
       <p className="mt-4 text-[10px] text-slate-400">
-        Nilai Tugas 3 tersimpan terpisah dari penilaian Tahap I, Tahap II, dan tidak menimpa data lama.
+        Nilai Tugas 3 tersimpan terpisah dari penilaian Tugas 1 dan Tugas 2, tidak menimpa data lama.
       </p>
     </>
   );

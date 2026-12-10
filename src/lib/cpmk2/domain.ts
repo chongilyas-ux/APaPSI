@@ -227,7 +227,7 @@ export const CPMK2_VIOLATIONS: Violation[] = [
   { code: "P8", name: "Tidak hadir praktikum tanpa keterangan.", penalty: 2 },
 ];
 
-export const CPMK2_LABEL = "Tahap II · Perancangan & Implementasi Basis Data";
+export const CPMK2_LABEL = "Tugas 2 - Perancangan & implementasi basis data";
 
 /** Aspek bertipe kategori pada PDF (bagian B dan C). */
 export const CPMK2_CRITERION_CODES = ["B1", "B2", "B3", "B4", "B5", "C"] as const;

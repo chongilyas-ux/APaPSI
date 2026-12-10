@@ -159,7 +159,7 @@ export default function StudentGrade() {
           </div>
           <p className="text-[10px] font-semibold uppercase tracking-[2px] text-teal-700">APaPSI · Praktikum APSI</p>
           <h1 className="mt-2 font-display text-3xl text-[#20364a]">Cek Nilai Praktikum</h1>
-          <p className="mt-2 text-[13px] text-slate-500">Masukkan NPM untuk melihat nilai Tugas 1 dan Tugas 2 kamu.</p>
+          <p className="mt-2 text-[13px] text-slate-500">Masukkan NPM untuk melihat nilai Tugas 1, Tugas 2, dan Tugas 3 kamu.</p>
         </header>
 
         <form onSubmit={submit} className="mx-auto mb-8 max-w-md rounded-xl border border-slate-200 bg-white p-4 shadow-sm">

@@ -195,7 +195,7 @@ export default function Login() {
                 ALUR PENILAIAN
               </span>
               <span className="rounded bg-[#83aa9c]/15 px-2 py-1 text-[9px] text-[#b6d3c5]">
-                Tahap I
+                Tugas 1
               </span>
             </div>
             <div className="flex items-center justify-between gap-1">

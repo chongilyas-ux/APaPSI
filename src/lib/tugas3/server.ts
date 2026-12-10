@@ -90,22 +90,22 @@ function tugas3Logs(before: Tugas3Data | null, after: Tugas3Data, studentId: str
   const aAfter = after.a;
   for (const week of Object.keys(aAfter)) {
     if (JSON.stringify(aBefore[week]) !== JSON.stringify(aAfter[week]))
-      rows.push({ student: studentId, component: `Tugas3 · Pengumpulan minggu ${week}`, before: aBefore[week] ?? null, after: aAfter[week], reason });
+      rows.push({ student: studentId, component: `Tugas 3 · Pengumpulan minggu ${week}`, before: aBefore[week] ?? null, after: aAfter[week], reason });
   }
   const bBefore = before?.b ?? {};
   for (const code of Object.keys(after.b)) {
     if (JSON.stringify(bBefore[code]) !== JSON.stringify(after.b[code]))
-      rows.push({ student: studentId, component: `Tugas3 · Skor ${code}`, before: bBefore[code] ?? null, after: after.b[code], reason });
+      rows.push({ student: studentId, component: `Tugas 3 · Skor ${code}`, before: bBefore[code] ?? null, after: after.b[code], reason });
   }
   const d1Before = before?.d1 ?? {};
   for (const week of Object.keys(after.d1)) {
     if (JSON.stringify(d1Before[week]) !== JSON.stringify(after.d1[week]))
-      rows.push({ student: studentId, component: `Tugas3 · Kehadiran minggu ${week}`, before: d1Before[week] ?? null, after: after.d1[week], reason });
+      rows.push({ student: studentId, component: `Tugas 3 · Kehadiran minggu ${week}`, before: d1Before[week] ?? null, after: after.d1[week], reason });
   }
   if (JSON.stringify(before?.d2 ?? []) !== JSON.stringify(after.d2))
-    rows.push({ student: studentId, component: "Tugas3 · Catatan pelanggaran", before: before?.d2?.length ?? 0, after: after.d2.length, reason });
+    rows.push({ student: studentId, component: "Tugas 3 · Catatan pelanggaran", before: before?.d2?.length ?? 0, after: after.d2.length, reason });
   if (before?.d2Reviewed !== after.d2Reviewed)
-    rows.push({ student: studentId, component: "Tugas3 · D2 diperiksa", before: before?.d2Reviewed ?? false, after: after.d2Reviewed, reason });
+    rows.push({ student: studentId, component: "Tugas 3 · D2 diperiksa", before: before?.d2Reviewed ?? false, after: after.d2Reviewed, reason });
   return rows;
 }
 
@@ -156,7 +156,7 @@ export async function tugas3SaveAssessment(
   const reason = typeof payload.reason === "string" ? payload.reason.slice(0, 1000) : "";
   const logs = tugas3Logs(before ? pickTugas3Data(before.data) : null, data, student.id, reason);
   if (before && before.state !== state)
-    logs.push({ student: student.id, component: "Tugas3 · Status penilaian", before: before.state, after: state });
+    logs.push({ student: student.id, component: "Tugas 3 · Status penilaian", before: before.state, after: state });
   await writeLogs(ctx, logs);
   return { ...row, data, result: calculation };
 }

@@ -530,18 +530,18 @@ async function publicStudentGrade(url: URL): Promise<Response> {
     found: true,
     student: { npm: student.npm, name: student.name, rombel_id: student.rombel_id },
     tugas1: {
-      label: "Tugas 1 - Tahap I (CPMK 1)",
+      label: "Tugas 1",
       state: a1row?.state ?? "belum dinilai",
       result: c1Result,
     },
     tugas2: {
-      label: "Tugas 2 - Tahap II / CPMK 2",
+      label: "Tugas 2",
       state: a2row?.state ?? "belum dinilai",
       result: c2Result,
       slots: c2Slots,
     },
     tugas3: {
-      label: "Tugas 3 - Tahap III (Perancangan Antarmuka Pengguna/UI/UX)",
+      label: "Tugas 3 - Perancangan antarmuka pengguna (UI/UX)",
       state: t3row?.state ?? "belum dinilai",
       result: t3Result,
     },
@@ -638,17 +638,17 @@ async function publicStudentProgress(url: URL): Promise<Response> {
     found: true,
     student: { npm: student.npm, name: student.name, rombel_id: student.rombel_id },
     tugas1: {
-      label: "Tugas 1 - Tahap I (CPMK 1)",
+      label: "Tugas 1",
       state: a1row?.state ?? "belum dinilai",
       components: c1Components,
     },
     tugas2: {
-      label: "Tugas 2 - Tahap II / CPMK 2",
+      label: "Tugas 2",
       state: a2row?.state ?? "belum dinilai",
       components: c2Components,
     },
     tugas3: {
-      label: "Tugas 3 - Tahap III (Perancangan Antarmuka Pengguna/UI/UX)",
+      label: "Tugas 3 - Perancangan antarmuka pengguna (UI/UX)",
       state: t3row?.state ?? "belum dinilai",
       result: t3Result,
       components: t3Components,

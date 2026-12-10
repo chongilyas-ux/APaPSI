@@ -90,7 +90,7 @@ export default function Dashboard() {
         <div className="absolute -right-12 -top-36 size-80 rounded-full border border-white/5" />
         <div className="relative">
           <p className="text-[9px] font-semibold uppercase tracking-[2px] text-[#b8d2c5]">
-            Praktikum APSI · Tahap I
+            Praktikum APSI · Tugas 1
           </p>
           <h2 className="mt-2 font-display text-[29px]">Selamat bekerja, Asisten.</h2>
           <p className="mt-2 text-xs leading-relaxed text-[#aebfcb]">

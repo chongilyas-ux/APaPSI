@@ -133,7 +133,7 @@ export default function Tugas3Assessment() {
       </Link>
       <PageHeading
         title="Penilaian Tugas 3"
-        description="Tahap III · Perancangan Antarmuka Pengguna (UI/UX). Perhitungan otomatis dari rubrik."
+        description="Tugas 3 · Perancangan antarmuka pengguna (UI/UX). Perhitungan otomatis dari rubrik."
         action={
           <Button variant="secondary" onClick={() => api(`/logs?student=${student.id}`).then(setLogs).catch((e) => toast.error(e.message))}>
             <Clock3 size={14} />
@@ -619,7 +619,7 @@ export default function Tugas3Assessment() {
           <div className="flex items-start gap-2 px-1 text-[10px] leading-relaxed text-slate-400">
             <ShieldCheck size={14} className="mt-0.5 shrink-0" />
             <span>
-              Rubrik tetap (Tahap III − UI/UX). Perubahan konfigurasi Tahap I/II tidak memengaruhi rumus ini.
+              Rubrik tetap (Tugas 3 − UI/UX). Perubahan konfigurasi Tugas 1/2 tidak memengaruhi rumus ini.
             </span>
           </div>
           <div className="flex gap-2">
@@ -644,7 +644,7 @@ export default function Tugas3Assessment() {
       </div>
       {logs && (
         <Modal title={`Riwayat · ${student.name}`} onClose={() => setLogs(null)} wide>
-          <Logs items={logs.filter((log) => log.component.startsWith("Tugas3") || true)} />
+          <Logs items={logs.filter((log) => log.component.startsWith("Tugas 3") || true)} />
         </Modal>
       )}
       {blocker.state === "blocked" && (

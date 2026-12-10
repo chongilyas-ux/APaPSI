@@ -35,8 +35,8 @@ import { AIEntry } from "./AIWorkspace";
 const navigation = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { to: "/mahasiswa", label: "Mahasiswa", icon: UsersRound },
-  { to: "/penilaian", label: "Penilaian · Tahap I", icon: ClipboardCheck },
-  { to: "/cpmk2", label: "Penilaian CPMK 2", icon: Database },
+  { to: "/penilaian", label: "Penilaian Tugas 1", icon: ClipboardCheck },
+  { to: "/cpmk2", label: "Penilaian Tugas 2", icon: Database },
   { to: "/tugas3", label: "Penilaian Tugas 3", icon: Table2 },
   { to: "/nilai-akhir", label: "Nilai Akhir", icon: Table2 },
   { to: "/rubrik", label: "Rubrik Penilaian", icon: BookOpen },
@@ -149,7 +149,7 @@ export default function Shell() {
             <span className="size-1.5 rounded-full bg-[#9dc5b7]" />
             <p className="text-[11px] font-medium text-slate-200">Praktikum APSI</p>
           </div>
-          <p className="mt-1.5 pl-3.5 text-[10px] text-slate-400">Angkatan 2024 · Tahap I</p>
+          <p className="mt-1.5 pl-3.5 text-[10px] text-slate-400">Angkatan 2024</p>
         </div>
         <p className="mb-3 mt-8 px-3 text-[9px] font-semibold uppercase tracking-[1.8px] text-[#738e9f]">
           Menu utama

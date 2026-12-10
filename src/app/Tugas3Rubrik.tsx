@@ -34,7 +34,7 @@ export default function Tugas3Rubrik() {
       </Link>
       <PageHeading
         title="Rubrik Penilaian Tugas 3"
-        description="Tahap III - Perancangan Antarmuka Pengguna (UI/UX). Pedoman penilaian dosen & asisten praktikum."
+        description="Tugas 3 - Perancangan antarmuka pengguna (UI/UX). Pedoman penilaian dosen & asisten praktikum."
         action={
           <Button variant="secondary" onClick={exportRubrik} disabled={busy}>
             {busy ? <Spinner /> : <Download size={14} />}Unduh Excel Rekap Nilai
@@ -191,7 +191,7 @@ export default function Tugas3Rubrik() {
       </Card>
 
       <div className="text-center text-[10px] text-slate-400 py-6">
-        <p>Rubrik ini digunakan untuk penilaian Tugas 3 (Tahap III - UI/UX) mata kuliah Praktikum APSI.</p>
+        <p>Rubrik ini digunakan untuk penilaian Tugas 3 (UI/UX) mata kuliah Praktikum APSI.</p>
         <p className="mt-1">Mahasiswa dapat melihat rubrik ini sebagai pedoman. Penilaian individual dilakukan oleh dosen/asisten.</p>
       </div>
     </>

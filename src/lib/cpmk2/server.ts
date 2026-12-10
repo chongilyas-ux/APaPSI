@@ -101,22 +101,22 @@ function cpmk2Logs(before: Cpmk2Data | null, after: Cpmk2Data, studentId: string
   const aAfter = after.a;
   for (const week of Object.keys(aAfter)) {
     if (JSON.stringify(aBefore[week]) !== JSON.stringify(aAfter[week]))
-      rows.push({ student: studentId, component: `CPMK2 · Pengumpulan minggu ${week}`, before: aBefore[week] ?? null, after: aAfter[week], reason });
+      rows.push({ student: studentId, component: `Tugas 2 · Pengumpulan minggu ${week}`, before: aBefore[week] ?? null, after: aAfter[week], reason });
   }
   const bBefore = before?.b ?? {};
   for (const code of Object.keys(after.b)) {
     if (JSON.stringify(bBefore[code]) !== JSON.stringify(after.b[code]))
-      rows.push({ student: studentId, component: `CPMK2 · Skor ${code}`, before: bBefore[code] ?? null, after: after.b[code], reason });
+      rows.push({ student: studentId, component: `Tugas 2 · Skor ${code}`, before: bBefore[code] ?? null, after: after.b[code], reason });
   }
   const d1Before = before?.d1 ?? {};
   for (const week of Object.keys(after.d1)) {
     if (JSON.stringify(d1Before[week]) !== JSON.stringify(after.d1[week]))
-      rows.push({ student: studentId, component: `CPMK2 · Kehadiran minggu ${week}`, before: d1Before[week] ?? null, after: after.d1[week], reason });
+      rows.push({ student: studentId, component: `Tugas 2 · Kehadiran minggu ${week}`, before: d1Before[week] ?? null, after: after.d1[week], reason });
   }
   if (JSON.stringify(before?.d2 ?? []) !== JSON.stringify(after.d2))
-    rows.push({ student: studentId, component: "CPMK2 · Catatan pelanggaran", before: before?.d2?.length ?? 0, after: after.d2.length, reason });
+    rows.push({ student: studentId, component: "Tugas 2 · Catatan pelanggaran", before: before?.d2?.length ?? 0, after: after.d2.length, reason });
   if (before?.d2Reviewed !== after.d2Reviewed)
-    rows.push({ student: studentId, component: "CPMK2 · D2 diperiksa", before: before?.d2Reviewed ?? false, after: after.d2Reviewed, reason });
+    rows.push({ student: studentId, component: "Tugas 2 · D2 diperiksa", before: before?.d2Reviewed ?? false, after: after.d2Reviewed, reason });
   return rows;
 }
 
@@ -166,7 +166,7 @@ export async function cpmk2SaveAssessment(
   const reason = typeof payload.reason === "string" ? payload.reason.slice(0, 1000) : "";
   const logs = cpmk2Logs(before ? pick(before.data) : null, data, student.id, reason);
   if (before?.state !== state)
-    logs.push({ student: student.id, component: "CPMK2 · Status penilaian", before: before?.state ?? "belum dinilai", after: state });
+    logs.push({ student: student.id, component: "Tugas 2 · Status penilaian", before: before?.state ?? "belum dinilai", after: state });
   await writeLogs(ctx, logs);
   return { ...row, data, result: calculation };
 }
@@ -187,7 +187,7 @@ async function cpmk2Export(ctx: Ctx, url: URL): Promise<Response> {
   const codes = ["A1", "A2", "B1", "B2", "B3", "B4", "B5", "C", "D1", "D2"] as const;
   const { default: ExcelJS } = await import("exceljs");
   const book = new ExcelJS.Workbook();
-  const sheet = book.addWorksheet("Nilai CPMK 2");
+  const sheet = book.addWorksheet("Nilai Tugas 2");
   sheet.addRow([CPMK2_LABEL]);
   sheet.addRow(["NPM", "Nama", "Rombel", ...codes, "Total", "Status"]);
   students.forEach((s) =>
@@ -211,6 +211,6 @@ async function cpmk2Export(ctx: Ctx, url: URL): Promise<Response> {
   const xlsx = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
   const buffer = await book.xlsx.writeBuffer();
   return new Response(new Uint8Array(buffer as ArrayBuffer), {
-    headers: { "Content-Type": xlsx, 'Content-Disposition': 'attachment; filename="APaPSI-Nilai-CPMK2.xlsx"' },
+    headers: { "Content-Type": xlsx, 'Content-Disposition': 'attachment; filename="APaPSI-Nilai-Tugas2.xlsx"' },
   });
 }

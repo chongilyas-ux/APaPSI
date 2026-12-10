@@ -98,7 +98,7 @@ function aspect(
   };
 }
 export const initialConfig: Configuration = {
-  label: "Tahap I · Angkatan 2024",
+  label: "Tugas 1 · Angkatan 2024",
   penalty: 1,
   slots: ["lab", "rumah"],
   meetings: Array.from({ length: 5 }, (_, index) => ({

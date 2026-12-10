@@ -29,7 +29,7 @@ const tugas3StatusLabel: Record<Tugas3Result["status"], string> = {
   "manual-review": "Perlu tinjauan manual",
 };
 
-/** Rekap nilai akhir dengan tab per CPMK — penilaian Tahap I, CPMK 2, dan Tugas 3 tidak dicampur. */
+/** Rekap nilai akhir dengan tab per tugas — penilaian Tugas 1, Tugas 2, dan Tugas 3 tidak dicampur. */
 export default function FinalScores() {
   const { students, cpmk2, tugas3 } = useLoaderData() as { students: Student[]; cpmk2: Cpmk2Student[]; tugas3: Tugas3Student[] };
   const [params, setParams] = useSearchParams();
@@ -50,7 +50,7 @@ export default function FinalScores() {
   async function exportCpmk2() {
     setBusy(true);
     try {
-      await download(`/cpmk2/export${rombel !== "all" ? `?rombel=${rombel}` : ""}`, "APaPSI-Nilai-CPMK2.xlsx");
+      await download(`/cpmk2/export${rombel !== "all" ? `?rombel=${rombel}` : ""}`, "APaPSI-Nilai-Tugas2.xlsx");
     } catch (error) {
       toast.error((error as Error).message);
     } finally {
@@ -81,11 +81,11 @@ export default function FinalScores() {
       <PageHeading
         eyebrow="Praktikum APSI"
         title="Nilai akhir"
-        description="Rekap per CPMK. Pilih tab penilaian — Tahap I, CPMK 2, dan Tugas 3 dihitung dari rubrik masing-masing."
+        description="Rekap per tugas. Pilih tab penilaian — Tugas 1, Tugas 2, dan Tugas 3 dihitung dari rubrik masing-masing."
         action={
           tab === "2" ? (
             <Button variant="secondary" onClick={exportCpmk2} disabled={busy || !filteredCpmk2.length}>
-              {busy ? <Spinner /> : <Download size={15} />}Export Excel CPMK 2
+              {busy ? <Spinner /> : <Download size={15} />}Export Excel Tugas 2
             </Button>
           ) : tab === "3" ? (
             <Button variant="secondary" onClick={exportTugas3} disabled={busy || !filteredTugas3.length}>
@@ -96,9 +96,9 @@ export default function FinalScores() {
       />
       <div className="mb-5 flex gap-1 overflow-x-auto rounded-lg border border-border bg-white p-1">
         {[
-          ["1", "CPMK 1"],
-          ["2", "CPMK 2 · Basis Data"],
-          ["3", "Tugas 3 · UI/UX"],
+          ["1", "Tugas 1"],
+          ["2", "Tugas 2"],
+          ["3", "Tugas 3"],
         ].map(([value, label]) => (
           <button
             key={value}

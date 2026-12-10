@@ -132,11 +132,11 @@ export default function Cpmk2Assessment() {
         className="mb-5 inline-flex items-center gap-2 text-[11px] font-medium text-slate-500 hover:text-teal-700"
       >
         <ArrowLeft size={13} />
-        Kembali ke penilaian CPMK 2
+        Kembali ke penilaian Tugas 2
       </Link>
       <PageHeading
-        title="Penilaian CPMK 2"
-        description="Tahap II · Perancangan dan implementasi basis data. Perhitungan otomatis dari rubrik."
+        title="Penilaian Tugas 2"
+        description="Tugas 2 · Perancangan dan implementasi basis data. Perhitungan otomatis dari rubrik."
         action={
           <Button variant="secondary" onClick={() => api(`/logs?student=${student.id}`).then(setLogs).catch((e) => toast.error(e.message))}>
             <Clock3 size={14} />
@@ -624,7 +624,7 @@ export default function Cpmk2Assessment() {
           <div className="flex items-start gap-2 px-1 text-[10px] leading-relaxed text-slate-400">
             <ShieldCheck size={14} className="mt-0.5 shrink-0" />
             <span>
-              Rubrik tetap (Tahap II − basis data). Perubahan konfigurasi Tahap I tidak memengaruhi rumus ini.
+              Rubrik tetap (Tugas 2 − basis data). Perubahan konfigurasi Tugas 1 tidak memengaruhi rumus ini.
             </span>
           </div>
           <div className="flex gap-2">
@@ -649,7 +649,7 @@ export default function Cpmk2Assessment() {
       </div>
       {logs && (
         <Modal title={`Riwayat · ${student.name}`} onClose={() => setLogs(null)} wide>
-          <Logs items={logs.filter((log) => log.component.startsWith("CPMK2") || true)} />
+          <Logs items={logs.filter((log) => log.component.startsWith("Tugas 2") || true)} />
         </Modal>
       )}
       {blocker.state === "blocked" && (

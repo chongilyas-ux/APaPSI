@@ -31,7 +31,7 @@ export default function Cpmk2Students() {
   async function exportScores() {
     setBusy(true);
     try {
-      await download(`/cpmk2/export${rombel !== "all" ? `?rombel=${rombel}` : ""}`, "APaPSI-Nilai-CPMK2.xlsx");
+      await download(`/cpmk2/export${rombel !== "all" ? `?rombel=${rombel}` : ""}`, "APaPSI-Nilai-Tugas2.xlsx");
     } catch (error) {
       toast.error((error as Error).message);
     } finally {
@@ -52,8 +52,8 @@ export default function Cpmk2Students() {
   return (
     <>
       <PageHeading
-        title="Penilaian CPMK 2"
-        description="Tahap II — Perancangan dan implementasi basis data (minggu 6, 7, dan 9)."
+        title="Penilaian Tugas 2"
+        description="Tugas 2 — Perancangan dan implementasi basis data (minggu 6, 7, dan 9)."
         action={
           <Button variant="secondary" onClick={exportScores} disabled={busy || !students.length}>
             {busy ? <Spinner /> : <Download size={14} />}Unduh Excel
@@ -157,7 +157,7 @@ export default function Cpmk2Students() {
         <Empty title="Tidak ada mahasiswa" description="Predikat pencarian/filter tidak cocok dengan daftar mahasiswa aktif." />
       )}
       <p className="mt-4 text-[10px] text-slate-400">
-        Nilai CPMK 2 tersimpan terpisah dari penilaian Tahap I dan tidak menimpa data lama.
+        Nilai Tugas 2 tersimpan terpisah dari penilaian Tugas 1 dan tidak menimpa data lama.
       </p>
     </>
   );
