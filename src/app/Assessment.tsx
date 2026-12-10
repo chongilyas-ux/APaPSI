@@ -104,7 +104,7 @@ function CriterionInput({
                   onChange={() =>
                     update({
                       level: item.level,
-                      score: item.min === item.max ? item.min : null,
+                      score: item.min,
                     })
                   }
                   className="accent-teal-700"
@@ -126,9 +126,19 @@ function CriterionInput({
         </div>
       )}
       <div className="mt-4 grid gap-4 sm:grid-cols-[115px_1fr]">
-        <Field label="Skor">
+        <Field
+          label="Skor"
+          hint={
+            criterion && score.score === null
+              ? `Kategori ${criterion.level} belum punya skor. Pilih angka ${criterion.min}–${criterion.max} agar tidak terhitung sebagai belum dinilai.`
+              : undefined
+          }
+        >
           <select
             aria-label={`Skor ${aspect.code}`}
+            className={`${inputClass} disabled:bg-slate-50 ${
+              criterion && score.score === null ? "border-amber-400 bg-amber-50/40" : ""
+            }`}
             disabled={!criterion}
             value={score.score ?? ""}
             onChange={(event) =>
@@ -136,7 +146,6 @@ function CriterionInput({
                 score: event.target.value === "" ? null : Number(event.target.value),
               })
             }
-            className={`${inputClass} disabled:bg-slate-50`}
           >
             <option value="">Pilih skor</option>
             {criterion &&

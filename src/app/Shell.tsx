@@ -37,6 +37,7 @@ const navigation = [
   { to: "/mahasiswa", label: "Mahasiswa", icon: UsersRound },
   { to: "/penilaian", label: "Penilaian · Tahap I", icon: ClipboardCheck },
   { to: "/cpmk2", label: "Penilaian CPMK 2", icon: Database },
+  { to: "/tugas3", label: "Penilaian Tugas 3", icon: Table2 },
   { to: "/nilai-akhir", label: "Nilai Akhir", icon: Table2 },
   { to: "/rubrik", label: "Rubrik Penilaian", icon: BookOpen },
   { to: "/pengaturan", label: "Pengaturan", icon: Settings2 },

@@ -22,8 +22,11 @@ import { Route as AuthenticatedRubrikRouteImport } from './routes/_authenticated
 import { Route as ApiSplatRouteImport } from './routes/api/$'
 import { Route as AuthenticatedCpmk2IndexRouteImport } from './routes/_authenticated/cpmk2.index'
 import { Route as AuthenticatedPenilaianIndexRouteImport } from './routes/_authenticated/penilaian.index'
+import { Route as AuthenticatedTugas3IndexRouteImport } from './routes/_authenticated/tugas3.index'
+import { Route as AuthenticatedTugas3RubrikRouteImport } from './routes/_authenticated/tugas3.rubrik'
 import { Route as AuthenticatedCpmk2RombelNpmRouteImport } from './routes/_authenticated/cpmk2.$rombel.$npm'
 import { Route as AuthenticatedPenilaianRombelNpmRouteImport } from './routes/_authenticated/penilaian.$rombel.$npm'
+import { Route as AuthenticatedTugas3RombelNpmRouteImport } from './routes/_authenticated/tugas3.$rombel.$npm'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -90,6 +93,18 @@ const AuthenticatedPenilaianIndexRoute =
     path: '/penilaian/',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedTugas3IndexRoute =
+  AuthenticatedTugas3IndexRouteImport.update({
+    id: '/tugas3/',
+    path: '/tugas3/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedTugas3RubrikRoute =
+  AuthenticatedTugas3RubrikRouteImport.update({
+    id: '/tugas3/rubrik',
+    path: '/tugas3/rubrik',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedCpmk2RombelNpmRoute =
   AuthenticatedCpmk2RombelNpmRouteImport.update({
     id: '/cpmk2/$rombel/$npm',
@@ -100,6 +115,12 @@ const AuthenticatedPenilaianRombelNpmRoute =
   AuthenticatedPenilaianRombelNpmRouteImport.update({
     id: '/penilaian/$rombel/$npm',
     path: '/penilaian/$rombel/$npm',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedTugas3RombelNpmRoute =
+  AuthenticatedTugas3RombelNpmRouteImport.update({
+    id: '/tugas3/$rombel/$npm',
+    path: '/tugas3/$rombel/$npm',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 
@@ -114,10 +135,13 @@ export interface FileRoutesByFullPath {
   '/pengaturan': typeof AuthenticatedPengaturanRoute
   '/rubrik': typeof AuthenticatedRubrikRoute
   '/api/$': typeof ApiSplatRoute
+  '/tugas3/rubrik': typeof AuthenticatedTugas3RubrikRoute
   '/cpmk2/': typeof AuthenticatedCpmk2IndexRoute
   '/penilaian/': typeof AuthenticatedPenilaianIndexRoute
+  '/tugas3/': typeof AuthenticatedTugas3IndexRoute
   '/cpmk2/$rombel/$npm': typeof AuthenticatedCpmk2RombelNpmRoute
   '/penilaian/$rombel/$npm': typeof AuthenticatedPenilaianRombelNpmRoute
+  '/tugas3/$rombel/$npm': typeof AuthenticatedTugas3RombelNpmRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -130,10 +154,13 @@ export interface FileRoutesByTo {
   '/pengaturan': typeof AuthenticatedPengaturanRoute
   '/rubrik': typeof AuthenticatedRubrikRoute
   '/api/$': typeof ApiSplatRoute
+  '/tugas3/rubrik': typeof AuthenticatedTugas3RubrikRoute
   '/cpmk2': typeof AuthenticatedCpmk2IndexRoute
   '/penilaian': typeof AuthenticatedPenilaianIndexRoute
+  '/tugas3': typeof AuthenticatedTugas3IndexRoute
   '/cpmk2/$rombel/$npm': typeof AuthenticatedCpmk2RombelNpmRoute
   '/penilaian/$rombel/$npm': typeof AuthenticatedPenilaianRombelNpmRoute
+  '/tugas3/$rombel/$npm': typeof AuthenticatedTugas3RombelNpmRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -148,10 +175,13 @@ export interface FileRoutesById {
   '/_authenticated/pengaturan': typeof AuthenticatedPengaturanRoute
   '/_authenticated/rubrik': typeof AuthenticatedRubrikRoute
   '/api/$': typeof ApiSplatRoute
+  '/_authenticated/tugas3/rubrik': typeof AuthenticatedTugas3RubrikRoute
   '/_authenticated/cpmk2/': typeof AuthenticatedCpmk2IndexRoute
   '/_authenticated/penilaian/': typeof AuthenticatedPenilaianIndexRoute
+  '/_authenticated/tugas3/': typeof AuthenticatedTugas3IndexRoute
   '/_authenticated/cpmk2/$rombel/$npm': typeof AuthenticatedCpmk2RombelNpmRoute
   '/_authenticated/penilaian/$rombel/$npm': typeof AuthenticatedPenilaianRombelNpmRoute
+  '/_authenticated/tugas3/$rombel/$npm': typeof AuthenticatedTugas3RombelNpmRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -166,10 +196,13 @@ export interface FileRouteTypes {
     | '/pengaturan'
     | '/rubrik'
     | '/api/$'
+    | '/tugas3/rubrik'
     | '/cpmk2/'
     | '/penilaian/'
+    | '/tugas3/'
     | '/cpmk2/$rombel/$npm'
     | '/penilaian/$rombel/$npm'
+    | '/tugas3/$rombel/$npm'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -182,10 +215,13 @@ export interface FileRouteTypes {
     | '/pengaturan'
     | '/rubrik'
     | '/api/$'
+    | '/tugas3/rubrik'
     | '/cpmk2'
     | '/penilaian'
+    | '/tugas3'
     | '/cpmk2/$rombel/$npm'
     | '/penilaian/$rombel/$npm'
+    | '/tugas3/$rombel/$npm'
   id:
     | '__root__'
     | '/'
@@ -199,10 +235,13 @@ export interface FileRouteTypes {
     | '/_authenticated/pengaturan'
     | '/_authenticated/rubrik'
     | '/api/$'
+    | '/_authenticated/tugas3/rubrik'
     | '/_authenticated/cpmk2/'
     | '/_authenticated/penilaian/'
+    | '/_authenticated/tugas3/'
     | '/_authenticated/cpmk2/$rombel/$npm'
     | '/_authenticated/penilaian/$rombel/$npm'
+    | '/_authenticated/tugas3/$rombel/$npm'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -307,6 +346,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPenilaianIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/tugas3/': {
+      id: '/_authenticated/tugas3/'
+      path: '/tugas3'
+      fullPath: '/tugas3/'
+      preLoaderRoute: typeof AuthenticatedTugas3IndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/tugas3/rubrik': {
+      id: '/_authenticated/tugas3/rubrik'
+      path: '/tugas3/rubrik'
+      fullPath: '/tugas3/rubrik'
+      preLoaderRoute: typeof AuthenticatedTugas3RubrikRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/cpmk2/$rombel/$npm': {
       id: '/_authenticated/cpmk2/$rombel/$npm'
       path: '/cpmk2/$rombel/$npm'
@@ -321,6 +374,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPenilaianRombelNpmRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/tugas3/$rombel/$npm': {
+      id: '/_authenticated/tugas3/$rombel/$npm'
+      path: '/tugas3/$rombel/$npm'
+      fullPath: '/tugas3/$rombel/$npm'
+      preLoaderRoute: typeof AuthenticatedTugas3RombelNpmRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
@@ -330,10 +390,13 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedNilaiAkhirRoute: typeof AuthenticatedNilaiAkhirRoute
   AuthenticatedPengaturanRoute: typeof AuthenticatedPengaturanRoute
   AuthenticatedRubrikRoute: typeof AuthenticatedRubrikRoute
+  AuthenticatedTugas3RubrikRoute: typeof AuthenticatedTugas3RubrikRoute
   AuthenticatedCpmk2IndexRoute: typeof AuthenticatedCpmk2IndexRoute
   AuthenticatedPenilaianIndexRoute: typeof AuthenticatedPenilaianIndexRoute
+  AuthenticatedTugas3IndexRoute: typeof AuthenticatedTugas3IndexRoute
   AuthenticatedCpmk2RombelNpmRoute: typeof AuthenticatedCpmk2RombelNpmRoute
   AuthenticatedPenilaianRombelNpmRoute: typeof AuthenticatedPenilaianRombelNpmRoute
+  AuthenticatedTugas3RombelNpmRoute: typeof AuthenticatedTugas3RombelNpmRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
@@ -342,10 +405,13 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedNilaiAkhirRoute: AuthenticatedNilaiAkhirRoute,
   AuthenticatedPengaturanRoute: AuthenticatedPengaturanRoute,
   AuthenticatedRubrikRoute: AuthenticatedRubrikRoute,
+  AuthenticatedTugas3RubrikRoute: AuthenticatedTugas3RubrikRoute,
   AuthenticatedCpmk2IndexRoute: AuthenticatedCpmk2IndexRoute,
   AuthenticatedPenilaianIndexRoute: AuthenticatedPenilaianIndexRoute,
+  AuthenticatedTugas3IndexRoute: AuthenticatedTugas3IndexRoute,
   AuthenticatedCpmk2RombelNpmRoute: AuthenticatedCpmk2RombelNpmRoute,
   AuthenticatedPenilaianRombelNpmRoute: AuthenticatedPenilaianRombelNpmRoute,
+  AuthenticatedTugas3RombelNpmRoute: AuthenticatedTugas3RombelNpmRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =

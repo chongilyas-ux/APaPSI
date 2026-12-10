@@ -8,8 +8,8 @@ export const Route = createFileRoute("/_authenticated/nilai-akhir")({
   head: () => pageHead("Nilai Akhir", "Rekap nilai akhir per CPMK dan ekspor Excel."),
   loader: () =>
     protect(async () => {
-      const [students, cpmk2] = await Promise.all([api("/students"), api("/cpmk2/students")]);
-      return { students, cpmk2 };
+      const [students, cpmk2, tugas3] = await Promise.all([api("/students"), api("/cpmk2/students"), api("/tugas3/students")]);
+      return { students, cpmk2, tugas3 };
     }),
   component: () => <FinalScores />,
   errorComponent: ({ error }) => <ErrorPage error={error} />,

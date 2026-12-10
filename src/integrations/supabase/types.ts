@@ -407,6 +407,82 @@ export type Database = {
         }
         Relationships: []
       }
+      assessments_cpmk2: {
+        Row: {
+          id: string
+          student_id: string
+          data: Json
+          state: "draft" | "verified"
+          revision: number
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          id?: string
+          student_id: string
+          data: Json
+          state?: "draft" | "verified"
+          revision?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          id?: string
+          student_id?: string
+          data?: Json
+          state?: "draft" | "verified"
+          revision?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "assessments_cpmk2_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: true
+            referencedRelation: "students"
+            referencedColumns: ["id"]
+          }
+        ]
+      }
+      assessments_tugas3: {
+        Row: {
+          id: string
+          student_id: string
+          data: Json
+          state: "draft" | "verified"
+          revision: number
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          id?: string
+          student_id: string
+          data: Json
+          state?: "draft" | "verified"
+          revision?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          id?: string
+          student_id?: string
+          data?: Json
+          state?: "draft" | "verified"
+          revision?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "assessments_tugas3_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: true
+            referencedRelation: "students"
+            referencedColumns: ["id"]
+          }
+        ]
+      }
     }
     Views: {
       [_ in never]: never

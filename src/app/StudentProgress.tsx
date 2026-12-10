@@ -9,7 +9,7 @@ type ApiResult = {
   student?: { npm: string; name: string; rombel_id: number };
   tugas1?: Tugas;
   tugas2?: Tugas;
-  tugas3?: { label: string; available: boolean; message: string };
+  tugas3?: Tugas;
 };
 
 function levelStyle(level: string) {
@@ -194,18 +194,7 @@ export default function StudentProgress() {
 
             {data.tugas1 && <TugasCard tugas={data.tugas1} />}
             {data.tugas2 && <TugasCard tugas={data.tugas2} />}
-
-            <section className="rounded-xl border border-dashed border-slate-200 bg-slate-50/60 p-5">
-              <div className="flex items-start gap-3">
-                <BookOpen size={18} className="mt-0.5 text-slate-400" />
-                <div>
-                  <h2 className="text-sm font-semibold text-slate-700">Tugas 3</h2>
-                  <p className="mt-1 text-[12px] text-slate-500">
-                    Belum tersedia (rubrik belum ada). Akan ditampilkan di sini setelah rubrik dan penilaian Tugas 3 dibuka.
-                  </p>
-                </div>
-              </div>
-            </section>
+            {data.tugas3 && <TugasCard tugas={data.tugas3} />}
 
             <p className="text-center text-[10px] text-slate-400">
               Informasi ini bersifat read-only, hanya menampilkan kategori dan catatan komponen B & C milik NPM yang dimasukkan (tanpa angka nilai).

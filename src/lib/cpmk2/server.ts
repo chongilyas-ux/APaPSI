@@ -173,11 +173,11 @@ export async function cpmk2SaveAssessment(
 
 // dipanggil dari handleApi
 export async function handleCpmk2(ctx: Ctx, method: string, path: string, body: Record<string, any>, url: URL): Promise<Response | undefined> {
-  if (path !== "/cpmk2/students" && !path.startsWith("/cpmk2/students/")) return undefined;
+  if (path !== "/cpmk2/students" && !path.startsWith("/cpmk2/students/") && path !== "/cpmk2/export") return undefined;
+  if (path === "/cpmk2/export" && method === "GET") return await cpmk2Export(ctx, url);
   const studentsMatch = path.match(/^\/cpmk2\/students\/([0-9a-f-]{36})\/assessment$/);
   if (path === "/cpmk2/students" && method === "GET") return json(await cpmk2StudentList(ctx.db));
   if (studentsMatch && method === "PUT") return json(await cpmk2SaveAssessment(ctx, studentsMatch[1], body));
-  if (path === "/cpmk2/export" && method === "GET") return await cpmk2Export(ctx, url);
   throw new HttpError("Endpoint tidak ditemukan.", 404);
 }
 
@@ -185,7 +185,7 @@ async function cpmk2Export(ctx: Ctx, url: URL): Promise<Response> {
   const rombelFilter = url.searchParams.get("rombel");
   const students = (await cpmk2StudentList(ctx.db)).filter((s) => !rombelFilter || s.rombel_id === Number(rombelFilter));
   const codes = ["A1", "A2", "B1", "B2", "B3", "B4", "B5", "C", "D1", "D2"] as const;
-  const { ExcelJS } = await import("exceljs");
+  const { default: ExcelJS } = await import("exceljs");
   const book = new ExcelJS.Workbook();
   const sheet = book.addWorksheet("Nilai CPMK 2");
   sheet.addRow([CPMK2_LABEL]);
@@ -209,7 +209,8 @@ async function cpmk2Export(ctx: Ctx, url: URL): Promise<Response> {
   });
   sheet.getColumn(2).width = 30;
   const xlsx = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
-  return new Response(await book.xlsx.writeBuffer(), {
+  const buffer = await book.xlsx.writeBuffer();
+  return new Response(new Uint8Array(buffer as ArrayBuffer), {
     headers: { "Content-Type": xlsx, 'Content-Disposition': 'attachment; filename="APaPSI-Nilai-CPMK2.xlsx"' },
   });
 }

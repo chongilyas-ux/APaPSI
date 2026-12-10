@@ -300,10 +300,7 @@ function PlanEditor({
                                     );
                                     data.scores[aspect.code] = {
                                       level: event.target.value,
-                                      score:
-                                        criterion && criterion.min === criterion.max
-                                          ? criterion.min
-                                          : null,
+                                      score: criterion ? criterion.min : null,
                                       note: data.scores[aspect.code]?.note ?? "",
                                     };
                                   })

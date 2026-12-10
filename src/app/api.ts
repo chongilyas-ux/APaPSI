@@ -124,11 +124,24 @@ export async function download(path: string, filename: string) {
     credentials: "same-origin",
     headers: token ? { Authorization: `Bearer ${token}` } : {},
   });
-  if (!response.ok) throw new Error((await response.json()).message);
-  const url = URL.createObjectURL(await response.blob());
+  if (!response.ok) {
+    if (response.status === 401 && typeof window !== "undefined") window.location.replace("/login");
+    let message = "Gagal mengekspor file Excel.";
+    try {
+      const body = await response.json();
+      if (body && typeof body.message === "string") message = body.message;
+    } catch {
+      // ignore non-JSON error body
+    }
+    throw new Error(message);
+  }
+  const blob = await response.blob();
+  const url = URL.createObjectURL(blob);
   const anchor = document.createElement("a");
   anchor.href = url;
   anchor.download = filename;
+  document.body.appendChild(anchor);
   anchor.click();
+  anchor.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

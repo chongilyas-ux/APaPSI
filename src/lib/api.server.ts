@@ -15,6 +15,7 @@ import {
   type Configuration,
 } from "./domain";
 import { calculateCpmk2, emptyCpmk2Data, allCpmk2Slots, getSlotEntry, type Cpmk2Data } from "./cpmk2/domain";
+import { calculateTugas3, emptyTugas3Data, pickTugas3Data } from "./tugas3/domain";
 
 export class HttpError extends Error {
   constructor(
@@ -138,7 +139,7 @@ function differences(before: unknown, after: unknown, prefix = ""): Array<{ comp
   return [{ component: prefix || "Penilaian", before: before ?? null, after: after ?? null }];
 }
 
-type LogRow = { student: string | null; component: string; before: unknown; after: unknown; reason?: string };
+export type LogRow = { student: string | null; component: string; before: unknown; after: unknown; reason?: string };
 export async function writeLogs(ctx: Ctx, rows: LogRow[], aiPlanId: string | null = null) {
   if (!rows.length) return;
   must(
@@ -414,7 +415,8 @@ async function exportWorkbook(ctx: Ctx, url: URL) {
       sheet.getColumn(4).width = 65;
       sheet.views = [{ state: "frozen", ySplit: 1 }];
     }
-    return new Response(await book.xlsx.writeBuffer(), {
+    const buffer = await book.xlsx.writeBuffer();
+    return new Response(new Uint8Array(buffer as ArrayBuffer), {
       headers: { "Content-Type": xlsx, "Content-Disposition": "attachment; filename=APaPSI-Mahasiswa.xlsx" },
     });
   }
@@ -441,7 +443,8 @@ async function exportWorkbook(ctx: Ctx, url: URL) {
   });
   sheet.getColumn(2).width = 32;
   for (let column = 4; column <= 4 + codes.length; column++) sheet.getColumn(column).numFmt = "0.0";
-  return new Response(await book.xlsx.writeBuffer(), {
+  const buffer = await book.xlsx.writeBuffer();
+  return new Response(new Uint8Array(buffer as ArrayBuffer), {
     headers: { "Content-Type": xlsx, "Content-Disposition": 'attachment; filename="APaPSI-Nilai-Akhir.xlsx"' },
   });
 }
@@ -493,10 +496,11 @@ async function publicStudentGrade(url: URL): Promise<Response> {
     .maybeSingle();
   if (sErr || !student) return json({ found: false, message: "NPM tidak ditemukan." }, 404);
 
-  const [activeVer, a1, a2, versions] = await Promise.all([
+  const [activeVer, a1, a2, t3, versions] = await Promise.all([
     supabaseAdmin.from("assessment_versions").select("id,config").eq("state", "active").maybeSingle(),
     supabaseAdmin.from("assessments").select("data,state,version_id").eq("student_id", student.id).maybeSingle(),
     supabaseAdmin.from("assessments_cpmk2").select("data,state").eq("student_id", student.id).maybeSingle(),
+    supabaseAdmin.from("assessments_tugas3").select("data,state").eq("student_id", student.id).maybeSingle(),
     supabaseAdmin.from("assessment_versions").select("id,config"),
   ]);
   const versionMap = new Map((versions.data ?? []).map((v: any) => [v.id, v.config as Configuration]));
@@ -517,6 +521,11 @@ async function publicStudentGrade(url: URL): Promise<Response> {
     return { week, slot, time: e.time || "", content: e.content || "" };
   });
 
+  // Tugas 3 (Tahap III - Perancangan Antarmuka Pengguna/UI/UX)
+  const t3row = t3.data as any;
+  const t3Data = t3row ? pickTugas3Data(t3row.data) : emptyTugas3Data();
+  const t3Result = calculateTugas3(t3Data);
+
   return json({
     found: true,
     student: { npm: student.npm, name: student.name, rombel_id: student.rombel_id },
@@ -531,7 +540,11 @@ async function publicStudentGrade(url: URL): Promise<Response> {
       result: c2Result,
       slots: c2Slots,
     },
-    tugas3: { label: "Tugas 3", available: false, message: "Belum tersedia (rubrik belum ada)." },
+    tugas3: {
+      label: "Tugas 3 - Tahap III (Perancangan Antarmuka Pengguna/UI/UX)",
+      state: t3row?.state ?? "belum dinilai",
+      result: t3Result,
+    },
   });
 }
 
@@ -547,10 +560,11 @@ async function publicStudentProgress(url: URL): Promise<Response> {
     .maybeSingle();
   if (sErr || !student) return json({ found: false, message: "NPM tidak ditemukan." }, 404);
 
-  const [activeVer, a1, a2, versions] = await Promise.all([
+  const [activeVer, a1, a2, t3, versions] = await Promise.all([
     supabaseAdmin.from("assessment_versions").select("id,config").eq("state", "active").maybeSingle(),
     supabaseAdmin.from("assessments").select("data,state,version_id").eq("student_id", student.id).maybeSingle(),
     supabaseAdmin.from("assessments_cpmk2").select("data,state").eq("student_id", student.id).maybeSingle(),
+    supabaseAdmin.from("assessments_tugas3").select("data,state").eq("student_id", student.id).maybeSingle(),
     supabaseAdmin.from("assessment_versions").select("id,config"),
   ]);
   const versionMap = new Map((versions.data ?? []).map((v: any) => [v.id, v.config as Configuration]));
@@ -583,6 +597,43 @@ async function publicStudentProgress(url: URL): Promise<Response> {
     return { code, name: c2Names[code].name, group: c2Names[code].group, assessed: sc?.score != null, level: sc?.level || "", note: sc?.note || "" };
   });
 
+  // Tugas 3 (Tahap III) - komponen A1..D2 dengan hasil perhitungan.
+  const t3row = t3.data as any;
+  const t3Data = t3row ? pickTugas3Data(t3row.data) : emptyTugas3Data();
+  const t3Result = calculateTugas3(t3Data);
+  const t3Names: Record<string, { name: string; group: string }> = {
+    A1: { name: "Ketepatan waktu pengumpulan", group: "Administrasi" },
+    A2: { name: "Kondisi isi saat pengumpulan", group: "Administrasi" },
+    B1: { name: "Tinjauan pustaka dan prinsip desain UI/UX", group: "Substansi" },
+    B2: { name: "Wireframe (low-fidelity)", group: "Substansi" },
+    B3: { name: "Desain UI (high-fidelity)", group: "Substansi" },
+    B4: { name: "User flow dan prototipe interaktif", group: "Substansi" },
+    B5: { name: "Kesesuaian desain dengan kebutuhan pengguna dan basis data", group: "Substansi" },
+    C: { name: "Tata tulis dan format", group: "Tata Tulis" },
+    D1: { name: "Kesungguhan dan keaktifan", group: "Sikap" },
+    D2: { name: "Kepatuhan tata tertib praktikum", group: "Sikap" },
+  };
+  const t3Codes = ["A1", "A2", "B1", "B2", "B3", "B4", "B5", "C", "D1", "D2"] as const;
+  const t3Components = t3Codes.map((code) => {
+    let assessed = false;
+    let level = "";
+    let note = "";
+    if (code in t3Data.b) {
+      const sc = t3Data.b[code] as { score?: number | null; level?: string; note?: string };
+      assessed = sc?.score != null;
+      level = sc?.level || "";
+      note = sc?.note || "";
+    } else if (code === "D1") {
+      const entry = t3Data.d1[code];
+      assessed = !!entry && entry.score != null;
+      level = "";
+      note = "";
+    } else if (t3Result.scores[code] != null) {
+      assessed = true;
+    }
+    return { code, name: t3Names[code].name, group: t3Names[code].group, assessed, level, note };
+  });
+
   return json({
     found: true,
     student: { npm: student.npm, name: student.name, rombel_id: student.rombel_id },
@@ -596,7 +647,12 @@ async function publicStudentProgress(url: URL): Promise<Response> {
       state: a2row?.state ?? "belum dinilai",
       components: c2Components,
     },
-    tugas3: { label: "Tugas 3", available: false, message: "Belum tersedia (rubrik belum ada)." },
+    tugas3: {
+      label: "Tugas 3 - Tahap III (Perancangan Antarmuka Pengguna/UI/UX)",
+      state: t3row?.state ?? "belum dinilai",
+      result: t3Result,
+      components: t3Components,
+    },
   });
 }
 
@@ -629,6 +685,14 @@ export async function handleApi(request: Request, path: string, aiHandler?: AiHa
       const raw = await request.text();
       const body = raw && raw.length <= 1024 * 1024 ? JSON.parse(raw) : {};
       const handled = await cpmk2.handleCpmk2(ctx, method, path, body, url);
+      if (handled) return handled;
+    }
+    // Tugas 3: tabel & rute terpisah; juga menampilkan rubrik Tugas 3.
+    const tugas3 = await import("./tugas3/server");
+    if (path.startsWith("/tugas3/")) {
+      const raw = await request.text();
+      const body = raw && raw.length <= 1024 * 1024 ? JSON.parse(raw) : {};
+      const handled = await tugas3.handleTugas3(ctx, method, path, body, url);
       if (handled) return handled;
     }
     if (path === "/students" && method === "GET") return json(await studentList(ctx.db));

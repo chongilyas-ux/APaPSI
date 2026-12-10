@@ -9,7 +9,7 @@ type ApiResult = {
   student?: { npm: string; name: string; rombel_id: number };
   tugas1?: { label: string; state: string; result: { scores: Record<string, number | null>; completed: number; required: number; complete: boolean; total: number; status: string } };
   tugas2?: { label: string; state: string; result: { scores: Record<string, number | null>; completed: number; required: number; complete: boolean; total: number; status: string }; slots: Slot[] };
-  tugas3?: { label: string; available: boolean; message: string };
+  tugas3?: { label: string; state: string; result: { scores: Record<string, number | null>; completed: number; required: number; complete: boolean; total: number; status: string } };
 };
 
 const c1Names: Record<string, string> = {
@@ -34,6 +34,18 @@ const c2Names: Record<string, string> = {
   B3: "Normalisasi basis data",
   B4: "Pembuatan relasi antar tabel",
   B5: "Pengisian data ke basis data",
+  C: "Tata tulis dan format",
+  D1: "Kesungguhan dan keaktifan",
+  D2: "Kepatuhan tata tertib praktikum",
+};
+const c3Names: Record<string, string> = {
+  A1: "Ketepatan waktu pengumpulan",
+  A2: "Kondisi isi saat pengumpulan",
+  B1: "Tinjauan pustaka dan prinsip desain UI/UX",
+  B2: "Wireframe (low-fidelity)",
+  B3: "Desain UI (high-fidelity)",
+  B4: "User flow dan prototipe interaktif",
+  B5: "Kesesuaian desain dengan kebutuhan pengguna dan basis data",
   C: "Tata tulis dan format",
   D1: "Kesungguhan dan keaktifan",
   D2: "Kepatuhan tata tertib praktikum",
@@ -218,15 +230,19 @@ export default function StudentGrade() {
               </ScoreCard>
             )}
 
-            <section className="rounded-xl border border-dashed border-slate-200 bg-slate-50/60 p-5">
-              <div className="flex items-start gap-3">
-                <BookOpen size={18} className="mt-0.5 text-slate-400" />
-                <div>
-                  <h2 className="text-sm font-semibold text-slate-700">Tugas 3</h2>
-                  <p className="mt-1 text-[12px] text-slate-500">Belum tersedia (rubrik belum ada). Akan ditampilkan di sini setelah rubrik dan penilaian Tugas 3 dibuka.</p>
+            {data.tugas3 && data.tugas3.result ? (
+              <ScoreCard title={data.tugas3.label} state={data.tugas3.state} result={data.tugas3.result} names={c3Names} />
+            ) : (
+              <section className="rounded-xl border border-dashed border-slate-200 bg-slate-50/60 p-5">
+                <div className="flex items-start gap-3">
+                  <BookOpen size={18} className="mt-0.5 text-slate-400" />
+                  <div>
+                    <h2 className="text-sm font-semibold text-slate-700">Tugas 3</h2>
+                    <p className="mt-1 text-[12px] text-slate-500">Belum tersedia (rubrik belum ada). Akan ditampilkan di sini setelah rubrik dan penilaian Tugas 3 dibuka.</p>
+                  </div>
                 </div>
-              </div>
-            </section>
+              </section>
+            )}
 
             <p className="text-center text-[10px] text-slate-400">Informasi ini bersifat read-only dan hanya menampilkan nilai milik NPM yang dimasukkan.</p>
           </div>
