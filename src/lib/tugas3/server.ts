@@ -12,6 +12,9 @@ import {
   TUGAS3_GROUPS,
   TUGAS3_ASPECTS,
   TUGAS3_VIOLATIONS,
+  TUGAS3_WEEKS,
+  TUGAS3_SLOTS,
+  allTugas3Slots,
   type Tugas3Data,
   type Tugas3Result,
 } from "./domain";
@@ -88,9 +91,10 @@ function tugas3Logs(before: Tugas3Data | null, after: Tugas3Data, studentId: str
   const rows: LogRow[] = [];
   const aBefore = before?.a ?? {};
   const aAfter = after.a;
-  for (const week of Object.keys(aAfter)) {
-    if (JSON.stringify(aBefore[week]) !== JSON.stringify(aAfter[week]))
-      rows.push({ student: studentId, component: `Tugas 3 · Pengumpulan minggu ${week}`, before: aBefore[week] ?? null, after: aAfter[week], reason });
+  for (const key of Object.keys(aAfter)) {
+    const [week, slot] = key.split("-");
+    if (JSON.stringify(aBefore[key]) !== JSON.stringify(aAfter[key]))
+      rows.push({ student: studentId, component: `Tugas 3 · Pengumpulan ${week} ${slot === "rumah" ? "tugas di rumah" : "lab"}`, before: aBefore[key] ?? null, after: aAfter[key], reason });
   }
   const bBefore = before?.b ?? {};
   for (const code of Object.keys(after.b)) {
@@ -98,9 +102,10 @@ function tugas3Logs(before: Tugas3Data | null, after: Tugas3Data, studentId: str
       rows.push({ student: studentId, component: `Tugas 3 · Skor ${code}`, before: bBefore[code] ?? null, after: after.b[code], reason });
   }
   const d1Before = before?.d1 ?? {};
-  for (const week of Object.keys(after.d1)) {
-    if (JSON.stringify(d1Before[week]) !== JSON.stringify(after.d1[week]))
-      rows.push({ student: studentId, component: `Tugas 3 · Kehadiran minggu ${week}`, before: d1Before[week] ?? null, after: after.d1[week], reason });
+  for (const key of Object.keys(after.d1)) {
+    const [week, slot] = key.split("-");
+    if (JSON.stringify(d1Before[key]) !== JSON.stringify(after.d1[key]))
+      rows.push({ student: studentId, component: `Tugas 3 · Kehadiran ${week} ${slot === "rumah" ? "tugas di rumah" : "lab"}`, before: d1Before[key] ?? null, after: after.d1[key], reason });
   }
   if (JSON.stringify(before?.d2 ?? []) !== JSON.stringify(after.d2))
     rows.push({ student: studentId, component: "Tugas 3 · Catatan pelanggaran", before: before?.d2?.length ?? 0, after: after.d2.length, reason });
@@ -176,6 +181,9 @@ export async function handleTugas3(ctx: Ctx, method: string, path: string, body:
 export function tugas3RubricInfo() {
   return {
     label: TUGAS3_LABEL,
+    weeks: TUGAS3_WEEKS,
+    slots: TUGAS3_SLOTS,
+    slotKeys: allTugas3Slots().map((item) => item.key),
     groups: TUGAS3_GROUPS,
     aspects: TUGAS3_ASPECTS,
     violations: TUGAS3_VIOLATIONS,

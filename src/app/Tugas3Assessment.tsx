@@ -9,21 +9,29 @@ import {
   TUGAS3_ASPECTS,
   TUGAS3_VIOLATIONS,
   TUGAS3_WEEKS,
+  TUGAS3_SLOTS,
   TUGAS3_LABEL,
+  allTugas3Slots,
+  tugas3SlotKey,
   calculateTugas3,
   emptyTugas3Data,
   formatTugas3Score,
   validateTugas3,
   deductionByCode,
   type Tugas3Data,
+  type Tugas3Slot,
   type ViolationCode,
 } from "@/lib/tugas3/domain";
 import type { Tugas3Student } from "@/lib/tugas3/server";
 import { Logs, type LogItem } from "./Shell";
 
-const WEEK_NAMES: Record<string, string> = {
-  "10": "Minggu 10 · Wireframe & User Flow",
-  "11": "Minggu 11 · Desain UI High-Fidelity & Prototipe",
+const SLOT_LABEL: Record<string, string> = { lab: "Di lab", rumah: "Tugas di rumah" };
+
+const SLOT_DESCRIPTION: Record<string, string> = {
+  "10": "Perancangan UI awal",
+  "11": "Desain dan prototipe",
+  "12": "Integrasi dan penyempurnaan",
+  "13": "Laporan final dan pengumpulan akhir",
 };
 
 const TIME_OPTIONS = [
@@ -171,7 +179,7 @@ export default function Tugas3Assessment() {
           </p>
           <p className="mt-1 text-[11px] leading-relaxed text-amber-700">
             Tidak ada pertemuan yang diikuti, sehingga D1 (kesungguhan) tidak dapat dihitung otomatis.
-            Nilainya tidak dikarang oleh sistem — tentukan bersama dosen pengampu, lalu catat hasil
+            Nilainya tidak dikarang oleh sistem. Tentukan bersama dosen pengampu, lalu catat hasil
             keputusannya di kolom catatan penyimpanan.
           </p>
         </div>
@@ -198,8 +206,9 @@ export default function Tugas3Assessment() {
                 <div className="border-b border-border p-5">
                   <h3 className="text-sm font-semibold">Administrasi pengumpulan</h3>
                   <p className="mt-2 text-[11px] leading-relaxed text-slate-500">
-                    2 minggu pengumpulan: Minggu 10 &amp; 11. Setiap status bermasalah mengurangi 2 poin.
-                    &quot;Tidak mengumpulkan&quot; dihitung pada A1 dan A2 sekaligus.
+                    Delapan slot pengumpulan: pertemuan 10, 11, 12, dan 13. Setiap pertemuan memiliki
+                    tugas di lab dan tugas di rumah. Setiap slot bermasalah mengurangi 1,25 poin,
+                    sehingga bobotnya sama. &quot;Tidak mengumpulkan&quot; dihitung pada A1 dan A2 sekaligus.
                   </p>
                   <div className="mt-4 flex gap-3">
                     {(["A1", "A2"] as const).map((code) => (
@@ -215,35 +224,30 @@ export default function Tugas3Assessment() {
                   <table className="w-full min-w-[530px] text-left">
                     <thead>
                       <tr className="border-b border-border bg-slate-50 text-[10px] text-slate-500">
-                        <th className="px-5 py-3 font-medium">Minggu</th>
-                        <th className="px-3 py-3 font-medium">A1 — Waktu</th>
-                        <th className="px-3 py-3 font-medium">A2 — Isi</th>
+                        <th className="px-5 py-3 font-medium">Pertemuan / tugas</th>
+                        <th className="px-3 py-3 font-medium">A1, Waktu</th>
+                        <th className="px-3 py-3 font-medium">A2, Isi</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-border">
-                      {TUGAS3_WEEKS.map((week) => {
-                        const entry = data.a[week] ?? { time: "", content: "" };
-                        const setWeek = (next: { time: string; content: string }) =>
-                          setData({
-                            ...data,
-                            a: {
-                              ...data.a,
-                              [week]: next,
-                            },
-                          });
+                      {allTugas3Slots().map(({ week, slot }) => {
+                        const key = tugas3SlotKey(week, slot);
+                        const entry = data.a[key] ?? { time: "", content: "" };
+                        const setSlot = (next: { time: string; content: string }) =>
+                          setData({ ...data, a: { ...data.a, [key]: next } });
                         return (
-                          <tr key={week}>
+                          <tr key={key}>
                             <td className="px-5 py-3">
-                              <p className="text-[11px] font-medium">Minggu {week}</p>
-                              <p className="mt-0.5 text-[10px] text-slate-400">{WEEK_NAMES[week]}</p>
+                              <p className="text-[11px] font-medium">Pertemuan {week} ({SLOT_LABEL[slot]})</p>
+                              <p className="mt-0.5 text-[10px] text-slate-400">{SLOT_DESCRIPTION[week]}</p>
                             </td>
                             <td className="px-3 py-3">
                               <select
-                                aria-label={`Minggu ${week} waktu`}
+                                aria-label={`Pertemuan ${week} ${slot} waktu`}
                                 value={entry.time}
                                 onChange={(e) => {
                                   const v = e.target.value as any;
-                                  setWeek(v === "missing" ? { time: "missing", content: "missing" } : { ...entry, time: v, ...(entry.content === "missing" ? { content: "" } : {}) });
+                                  setSlot(v === "missing" ? { time: "missing", content: "missing" } : { ...entry, time: v, ...(entry.content === "missing" ? { content: "" } : {}) });
                                 }}
                                 className={`${inputClass} min-w-36 text-[11px}`}
                               >
@@ -254,11 +258,11 @@ export default function Tugas3Assessment() {
                             </td>
                             <td className="px-3 py-3">
                               <select
-                                aria-label={`Minggu ${week} isi`}
+                                aria-label={`Pertemuan ${week} ${slot} isi`}
                                 value={entry.content}
                                 onChange={(e) => {
                                   const v = e.target.value as any;
-                                  setWeek(v === "missing" ? { time: "missing", content: "missing" } : { ...entry, content: v, ...(entry.time === "missing" ? { time: "" } : {}) });
+                                  setSlot(v === "missing" ? { time: "missing", content: "missing" } : { ...entry, content: v, ...(entry.time === "missing" ? { time: "" } : {}) });
                                 }}
                                 className={`${inputClass} min-w-36 text-[11px}`}
                               >
@@ -293,6 +297,7 @@ export default function Tugas3Assessment() {
                             {aspect.code}
                           </span>
                           <h3 className="text-sm font-semibold">{aspect.name}</h3>
+                          <p className="text-[10px] text-slate-400">{aspect.source}</p>
                         </div>
                         <span className="shrink-0 rounded-full border border-border px-2.5 py-1 text-[10px] text-slate-500">
                           Maks. {aspect.max}
@@ -369,24 +374,25 @@ export default function Tugas3Assessment() {
                     </span>
                   </div>
                   <p className="mt-2 text-[11px] leading-relaxed text-slate-500">
-                    Skor 0–10 tiap pertemuan yang diikuti; izin sah memakai rata-rata pertemuan lain
-                    dan tidak dikenai P8. Alpa dicatat sebagai pelanggaran P8 pada D2.
+                    Skor 0–10 tiap slot yang diikuti, delapan slot dari pertemuan 10-13.
+                    Izin sah memakai rata-rata slot lain dan tidak dikenai P8. Alpa dicatat sebagai P8 pada D2.
                   </p>
                   <div className="mt-5 divide-y divide-border">
-                    {TUGAS3_WEEKS.map((week) => {
-                      const entry = data.d1[week] ?? { status: "", score: null };
+                    {allTugas3Slots().map(({ week, slot }) => {
+                      const key = tugas3SlotKey(week, slot);
+                      const entry = data.d1[key] ?? { status: "", score: null };
                       return (
-                        <div key={week} className="flex flex-wrap items-center gap-4 py-3">
-                          <span className="flex-1 text-xs font-medium">Minggu {week}</span>
+                        <div key={key} className="flex flex-wrap items-center gap-4 py-3">
+                          <span className="flex-1 text-xs font-medium">Pertemuan {week} ({SLOT_LABEL[slot]})</span>
                           <select
-                            aria-label={`Kehadiran minggu ${week}`}
+                            aria-label={`Kehadiran ${week} ${slot}`}
                             value={entry.status}
                             onChange={(e) =>
                               setData({
                                 ...data,
                                 d1: {
                                   ...data.d1,
-                                  [week]: e.target.value === "hadir" ? { status: "hadir", score: entry.score ?? 0 } : { status: e.target.value, score: null },
+                                  [key]: e.target.value === "hadir" ? { status: "hadir", score: entry.score ?? 0 } : { status: e.target.value, score: null },
                                 },
                               })
                             }
@@ -398,13 +404,13 @@ export default function Tugas3Assessment() {
                             <option value="alpa">Alpa (P8)</option>
                           </select>
                           <select
-                            aria-label={`D1 minggu ${week}`}
+                            aria-label={`D1 ${week} ${slot}`}
                             disabled={entry.status !== "hadir"}
                             value={entry.score ?? ""}
                             onChange={(e) =>
                               setData({
                                 ...data,
-                                d1: { ...data.d1, [week]: { ...entry, score: e.target.value === "" ? null : Number(e.target.value) } },
+                                d1: { ...data.d1, [key]: { ...entry, score: e.target.value === "" ? null : Number(e.target.value) } },
                               })
                             }
                             className={`${inputClass} w-32 text-xs disabled:bg-slate-50`}
@@ -449,7 +455,7 @@ export default function Tugas3Assessment() {
                     {data.d2.map((entry, index) => (
                       <div key={index} className="flex flex-wrap items-center gap-2 py-2.5">
                         <select
-                          aria-label={`Minggu pelanggaran ${index + 1}`}
+                          aria-label={`Pertemuan pelanggaran ${index + 1}`}
                           value={entry.week}
                           onChange={(e) =>
                             setData({ ...data, d2: data.d2.map((item, i) => (i === index ? { ...item, week: e.target.value } : item)) })
@@ -457,7 +463,19 @@ export default function Tugas3Assessment() {
                           className={`${inputClass} w-28 text-[11px]`}
                         >
                           {TUGAS3_WEEKS.map((w) => (
-                            <option key={w} value={w}>Minggu {w}</option>
+                            <option key={w} value={w}>Pertemuan {w}</option>
+                          ))}
+                        </select>
+                        <select
+                          aria-label={`Jenis tugas pelanggaran ${index + 1}`}
+                          value={entry.slot}
+                          onChange={(e) =>
+                            setData({ ...data, d2: data.d2.map((item, i) => (i === index ? { ...item, slot: e.target.value as Tugas3Slot } : item)) })
+                          }
+                          className={`${inputClass} w-32 text-[11px]`}
+                        >
+                          {TUGAS3_SLOTS.map((s) => (
+                            <option key={s} value={s}>{SLOT_LABEL[s]}</option>
                           ))}
                         </select>
                         <select
@@ -490,7 +508,7 @@ export default function Tugas3Assessment() {
                         </button>
                       </div>
                     ))}
-                    <Button variant="secondary" className="mt-3" onClick={() => setData({ ...data, d2: [...data.d2, { week: "10", code: "P1", note: "" }] })}>
+                    <Button variant="secondary" className="mt-3" onClick={() => setData({ ...data, d2: [...data.d2, { week: "10", slot: "lab", code: "P1", note: "" }] })}>
                       <Plus size={13} /> Catat pelanggaran
                     </Button>
                   </div>

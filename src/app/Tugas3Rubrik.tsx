@@ -50,7 +50,7 @@ export default function Tugas3Rubrik() {
             </p>
             <p className="text-xs text-slate-500">Program Studi: S1 Teknik Industri · Fakultas Teknik · Universitas Tidar</p>
             <p className="text-xs text-slate-500">Dosen Pengampu: Ir. Her Tafga Arfanindita, S.T., M.T.</p>
-            <p className="text-xs text-slate-500">Cakupan: Laporan praktikum minggu ke-10 dan ke-11 serta sikap selama praktikum.</p>
+            <p className="text-xs text-slate-500">Cakupan: pertemuan 10-13, dua tugas per pertemuan (lab dan tugas di rumah) untuk A1, A2, D1, dan D2. B dan C berasal dari Laporan Final minggu ke-13.</p>
           </div>
           <div className="flex gap-2">
             {data.groups.map((group) => (
@@ -89,6 +89,7 @@ export default function Tugas3Rubrik() {
                 <div>
                   <h3 className="text-sm font-semibold">{group.name}</h3>
                   <p className="text-[10px] text-slate-500">Bobot maksimal: {group.max} poin</p>
+                  {group.source && <p className="text-[10px] text-slate-500">Sumber: {group.source}</p>}
                 </div>
               </div>
               <span className={`shrink-0 text-[10px] font-medium ${activeGroup === group.code ? "text-primary" : "text-slate-400"}`}>
@@ -107,6 +108,7 @@ export default function Tugas3Rubrik() {
                         <div>
                           <h4 className="text-sm font-semibold">{aspect.name}</h4>
                           <p className="text-[10px] text-slate-500">Maksimum {aspect.max} poin</p>
+                          {aspect.source && <p className="text-[10px] text-slate-500">Sumber: {aspect.source}</p>}
                         </div>
                       </div>
                     </div>

@@ -15,7 +15,7 @@ import {
   type Configuration,
 } from "./domain";
 import { calculateCpmk2, emptyCpmk2Data, allCpmk2Slots, getSlotEntry, type Cpmk2Data } from "./cpmk2/domain";
-import { calculateTugas3, emptyTugas3Data, pickTugas3Data } from "./tugas3/domain";
+import { calculateTugas3, emptyTugas3Data, pickTugas3Data, allTugas3Slots, getTugas3SlotEntry } from "./tugas3/domain";
 
 export class HttpError extends Error {
   constructor(
@@ -521,10 +521,14 @@ async function publicStudentGrade(url: URL): Promise<Response> {
     return { week, slot, time: e.time || "", content: e.content || "" };
   });
 
-  // Tugas 3 (Tahap III - Perancangan Antarmuka Pengguna/UI/UX)
+  // Tugas 3 (rubrik revisi: 8 slot pengumpulan dan kehadiran)
   const t3row = t3.data as any;
   const t3Data = t3row ? pickTugas3Data(t3row.data) : emptyTugas3Data();
   const t3Result = calculateTugas3(t3Data);
+  const t3Slots = allTugas3Slots().map(({ week, slot }) => {
+    const e = getTugas3SlotEntry(t3Data, week, slot);
+    return { week, slot, time: e.time || "", content: e.content || "" };
+  });
 
   return json({
     found: true,
@@ -544,6 +548,7 @@ async function publicStudentGrade(url: URL): Promise<Response> {
       label: "Tugas 3 - Perancangan antarmuka pengguna (UI/UX)",
       state: t3row?.state ?? "belum dinilai",
       result: t3Result,
+      slots: t3Slots,
     },
   });
 }

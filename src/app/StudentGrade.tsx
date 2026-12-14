@@ -9,7 +9,7 @@ type ApiResult = {
   student?: { npm: string; name: string; rombel_id: number };
   tugas1?: { label: string; state: string; result: { scores: Record<string, number | null>; completed: number; required: number; complete: boolean; total: number; status: string } };
   tugas2?: { label: string; state: string; result: { scores: Record<string, number | null>; completed: number; required: number; complete: boolean; total: number; status: string }; slots: Slot[] };
-  tugas3?: { label: string; state: string; result: { scores: Record<string, number | null>; completed: number; required: number; complete: boolean; total: number; status: string } };
+  tugas3?: { label: string; state: string; result: { scores: Record<string, number | null>; completed: number; required: number; complete: boolean; total: number; status: string }; slots: Slot[] };
 };
 
 const c1Names: Record<string, string> = {
@@ -231,7 +231,25 @@ export default function StudentGrade() {
             )}
 
             {data.tugas3 && data.tugas3.result ? (
-              <ScoreCard title={data.tugas3.label} state={data.tugas3.state} result={data.tugas3.result} names={c3Names} />
+              <ScoreCard title={data.tugas3.label} state={data.tugas3.state} result={data.tugas3.result} names={c3Names}>
+                <div className="mt-5 border-t border-slate-100 pt-4">
+                  <h3 className="mb-2 flex items-center gap-2 text-[11px] font-semibold text-slate-700"><Clock3 size={14} /> Rekap pengumpulan (Pertemuan 10-13, lab dan tugas di rumah)</h3>
+                  <div className="overflow-x-auto">
+                    <table className="w-full min-w-[420px] text-left text-[11px]">
+                      <thead><tr className="border-b border-slate-100 text-slate-400"><th className="py-2 pr-3 font-medium">Slot</th><th className="py-2 pr-3 font-medium">Waktu</th><th className="py-2 font-medium">Isi</th></tr></thead>
+                      <tbody className="divide-y divide-slate-100">
+                        {data.tugas3.slots.map((s) => (
+                          <tr key={`${s.week}-${s.slot}`}>
+                            <td className="py-2 pr-3 text-slate-600">Pertemuan {s.week} — {s.slot === "lab" ? "Di lab" : "Tugas di rumah"}</td>
+                            <td className={`py-2 pr-3 ${s.time === "late" ? "text-amber-700" : s.time === "on-time" ? "text-teal-700" : "text-slate-400"}`}>{timeLabel(s.time)}</td>
+                            <td className={`py-2 ${s.content === "suitable" ? "text-teal-700" : s.content ? "text-amber-700" : "text-slate-400"}`}>{contentLabel(s.content)}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </ScoreCard>
             ) : (
               <section className="rounded-xl border border-dashed border-slate-200 bg-slate-50/60 p-5">
                 <div className="flex items-start gap-3">

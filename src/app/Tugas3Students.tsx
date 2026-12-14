@@ -53,7 +53,7 @@ export default function Tugas3Students() {
     <>
       <PageHeading
         title="Penilaian Tugas 3"
-        description="Tugas 3 - Perancangan antarmuka pengguna (UI/UX), minggu ke-10 dan ke-11."
+        description="Tugas 3 - UI/UX. Administrasi dan sikap dari pertemuan 10-13, substansi dan tata tulis dari Laporan Final minggu ke-13." 
         action={
           <Button variant="secondary" onClick={exportScores} disabled={busy || !students.length}>
             {busy ? <Spinner /> : <Download size={14} />}Unduh Excel

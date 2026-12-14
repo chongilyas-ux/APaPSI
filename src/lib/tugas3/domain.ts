@@ -1,10 +1,22 @@
-// Engine penilaian Tugas 3 (Tahap III - Perancangan Antarmuka Pengguna/UI/UX).
-// Sumber: instruksi Tugas 3 (Rubrik Penilaian ui ux.pdf).
-// Fungsi murni & terpusat - komponen UI TIDAK memuat rumus.
-// Struktur paralel dengan src/lib/cpmk2/domain.ts (CPMK 2) agar polanya konsisten.
+// Engine penilaian Tugas 3 (Perancangan Antarmuka Pengguna/UI/UX).
+// Rubrik revisi: A1/A2 dan D1/D2 memakai 8 slot, yaitu pertemuan 10-13,
+// masing-masing dua tugas (lab dan tugas di rumah). B/C dari laporan final minggu 13.
+// Fungsi murni & terpusat, komponen UI tidak memuat rumus.
 
-export const TUGAS3_WEEKS = ["10", "11"] as const;
+export const TUGAS3_WEEKS = ["10", "11", "12", "13"] as const;
 export type Tugas3Week = (typeof TUGAS3_WEEKS)[number];
+
+export const TUGAS3_SLOTS = ["lab", "rumah"] as const;
+export type Tugas3Slot = (typeof TUGAS3_SLOTS)[number];
+
+/** Kunci slot unik, misalnya "10-lab" dan "10-rumah". */
+export function tugas3SlotKey(week: string, slot: Tugas3Slot): string {
+  return `${week}-${slot}`;
+}
+
+export function allTugas3Slots(): Array<{ week: Tugas3Week; slot: Tugas3Slot; key: string }> {
+  return TUGAS3_WEEKS.flatMap((week) => TUGAS3_SLOTS.map((slot) => ({ week, slot, key: tugas3SlotKey(week, slot) })));
+}
 
 export type TimeStatus = "" | "on-time" | "late" | "missing";
 export type ContentStatus = "" | "suitable" | "lacking" | "unreadable" | "missing";
@@ -16,15 +28,15 @@ export type Criterion = { level: string; min: number; max: number; description: 
 export type Violation = { code: ViolationCode; name: string; penalty: number };
 
 export type Tugas3Data = {
-  /** A1/A2: per minggu (10, 11) -> {time, content}. */
+  /** A1/A2 per slot: kunci "10-lab", "10-rumah", ..., "13-rumah". */
   a: Record<string, SlotEntry>;
-  /** B1-B5 dan C: { level, score, note }. */
+  /** B1-B5 dan C dari Laporan Final minggu ke-13: { level, score, note }. */
   b: Record<string, { level: string; score: number | null; note: string }>;
-  /** D1: per minggu -> {status, score}. */
+  /** D1 per slot: kunci sama dengan `a`, {status, score}. */
   d1: Record<string, { status: AttendanceStatus; score: number | null }>;
-  /** D2: catatan pelanggaran satu-per-satu. */
-  d2: Array<{ week: string; code: ViolationCode; note: string }>;
-  /** Pernyataan asisten bahwa catatan pelanggaran sudah diperiksa (termasuk nihil). */
+  /** D2: satu baris per kejadian, dilengkapi pertemuan dan jenis tugas. */
+  d2: Array<{ week: string; slot: Tugas3Slot; code: ViolationCode; note: string }>;
+  /** Pernyataan asisten bahwa catatan pelanggaran sudah diperiksa, termasuk nihil. */
   d2Reviewed: boolean;
 };
 
@@ -45,15 +57,24 @@ export type Tugas3Result = {
   required: number;
   complete: boolean;
   total: number;
-  /** D1 tidak bisa dihitung: tidak ada pertemuan yang diikuti (izin/alpa semua). */
+  /** D1 tidak bisa dihitung karena tidak ada slot yang dihadiri. */
   manualReview: boolean;
   status: "empty" | "partial" | "complete" | "manual-review";
 };
 
-export type RubricAspect = { code: string; name: string; max: number; group: string; criteria?: Criterion[]; rule?: string };
-export type RubricGroup = { code: string; name: string; max: number; aspects: RubricAspect[] };
+export type RubricAspect = {
+  code: string;
+  name: string;
+  max: number;
+  group: string;
+  criteria?: Criterion[];
+  rule?: string;
+  source?: string;
+};
+export type RubricGroup = { code: string; name: string; max: number; aspects: RubricAspect[]; source?: string };
 
 const LEVELS = ["Sangat Baik", "Baik", "Cukup", "Kurang"];
+const FINAL_REPORT_SOURCE = "Laporan Final minggu ke-13";
 
 function criteria(ranges: Array<[number, number]>, descriptions: string[]): Criterion[] {
   return ranges.map(([min, max], index) => ({
@@ -147,28 +168,31 @@ const criterionRows: AspectRow[] = [
 
 const D1_RANGES: Array<[number, number]> = [[9, 10], [7, 8], [4, 6], [0, 3]];
 const D1_DESCRIPTIONS = [
-  "Mengerjakan tugas praktikum dengan sungguh-sungguh selama sesi dan target tugas sesi tercapai.",
-  "Mengerjakan tugas dengan sungguh-sungguh, tetapi target tugas sesi belum sepenuhnya tercapai.",
+  "Mengerjakan tugas praktikum dengan sungguh-sungguh selama sesi dan target tugas tercapai.",
+  "Mengerjakan tugas dengan sungguh-sungguh, tetapi target tugas belum sepenuhnya tercapai.",
   "Mengerjakan tugas, tetapi sering tidak fokus dan perlu diingatkan lebih dari satu kali.",
   "Hampir tidak mengerjakan tugas praktikum selama sesi atau tidak hadir tanpa keterangan.",
 ];
 
 function byRow(row: AspectRow, group: string): RubricAspect {
   const [code, name, max, ranges, descriptions] = row;
-  return { code, name, max, group, criteria: criteria(ranges, descriptions) };
+  return { code, name, max, group, criteria: criteria(ranges, descriptions), source: FINAL_REPORT_SOURCE };
 }
 
-/** Aspek B1-B5 dan C (berbeda melalui grup). */
+/** B1-B5 dan C, seluruhnya dinilai dari Laporan Final minggu ke-13. */
 export const TUGAS3_CRITERION_ASPECTS: RubricAspect[] = criterionRows.map((row) => byRow(row, row[0] === "C" ? "Tata Tulis" : "Substansi"));
 
-/** D1 (sama rentang kriteria dengan B4/B5). */
 export const TUGAS3_D1_ASPECT: RubricAspect = {
   code: "D1",
   name: "Kesungguhan dan keaktifan",
   max: 10,
   group: "Sikap",
   criteria: criteria(D1_RANGES, D1_DESCRIPTIONS),
+  source: "Pertemuan 10-13, tugas lab dan tugas di rumah",
 };
+
+/** Bobot satu slot A1/A2. Delapan slot membagi 10 poin secara rata. */
+export const TUGAS3_SLOT_PENALTY = 10 / allTugas3Slots().length;
 
 export const TUGAS3_ASPECTS: RubricAspect[] = [
   {
@@ -176,14 +200,16 @@ export const TUGAS3_ASPECTS: RubricAspect[] = [
     name: "Ketepatan waktu pengumpulan",
     max: 10,
     group: "Administrasi",
-    rule: "A1 = 10 - 2 x jumlah status terlambat. Status 'Tidak mengumpulkan' dihitung sebagai satu terlambat.",
+    rule: `A1 = 10 - ${TUGAS3_SLOT_PENALTY} x jumlah slot terlambat. Delapan slot berasal dari pertemuan 10-13, masing-masing tugas lab dan tugas di rumah. Status 'Tidak mengumpulkan' dihitung sebagai satu keterlambatan.`,
+    source: "Pertemuan 10-13, tugas lab dan tugas di rumah",
   },
   {
     code: "A2",
     name: "Kondisi isi saat pengumpulan",
     max: 10,
     group: "Administrasi",
-    rule: "A2 = 10 - 2 x jumlah status kurang. Status 'Masih kurang', 'Tidak bisa dibuka', dan 'Tidak mengumpulkan' dihitung sebagai satu kurang.",
+    rule: `A2 = 10 - ${TUGAS3_SLOT_PENALTY} x jumlah slot kurang. Status 'Masih kurang', 'Tidak bisa dibuka', dan 'Tidak mengumpulkan' dihitung sebagai satu kekurangan.`,
+    source: "Pertemuan 10-13, tugas lab dan tugas di rumah",
   },
   ...TUGAS3_CRITERION_ASPECTS,
   TUGAS3_D1_ASPECT,
@@ -192,7 +218,8 @@ export const TUGAS3_ASPECTS: RubricAspect[] = [
     name: "Kepatuhan tata tertib praktikum",
     max: 10,
     group: "Sikap",
-    rule: "D2 = MAX(0, 10 - total pengurangan pelanggaran). Nilai awal 10; setiap kejadian pelanggaran mengurangi sesuai bobotnya.",
+    rule: "D2 = MAX(0, 10 - total pengurangan pelanggaran). Nilai awal 10. Setiap kejadian pada delapan slot mengurangi sesuai bobotnya.",
+    source: "Pertemuan 10-13, tugas lab dan tugas di rumah",
   },
 ];
 
@@ -209,43 +236,83 @@ export const TUGAS3_VIOLATIONS: Violation[] = [
 
 export const TUGAS3_LABEL = "Tugas 3 - Perancangan antarmuka pengguna (UI/UX)";
 
-// Kelompok utama: A (Administrasi, 20), B (Substansi, 55), C (Tata Tulis, 5), D (Sikap, 20).
 export const TUGAS3_GROUPS: RubricGroup[] = [
-  { code: "A", name: "Administrasi Pengumpulan", max: 20, aspects: TUGAS3_ASPECTS.filter((a) => a.group === "Administrasi") },
-  { code: "B", name: "Substansi Laporan", max: 55, aspects: TUGAS3_ASPECTS.filter((a) => a.group === "Substansi") },
-  { code: "C", name: "Tata Tulis dan Format", max: 5, aspects: TUGAS3_ASPECTS.filter((a) => a.group === "Tata Tulis") },
-  { code: "D", name: "Sikap Selama Praktikum", max: 20, aspects: TUGAS3_ASPECTS.filter((a) => a.group === "Sikap") },
+  {
+    code: "A",
+    name: "Administrasi Pengumpulan",
+    max: 20,
+    aspects: TUGAS3_ASPECTS.filter((a) => a.group === "Administrasi"),
+    source: "Pertemuan 10-13, dua tugas per pertemuan",
+  },
+  { code: "B", name: "Substansi Laporan", max: 55, aspects: TUGAS3_ASPECTS.filter((a) => a.group === "Substansi"), source: FINAL_REPORT_SOURCE },
+  { code: "C", name: "Tata Tulis dan Format", max: 5, aspects: TUGAS3_ASPECTS.filter((a) => a.group === "Tata Tulis"), source: FINAL_REPORT_SOURCE },
+  {
+    code: "D",
+    name: "Sikap Selama Praktikum",
+    max: 20,
+    aspects: TUGAS3_ASPECTS.filter((a) => a.group === "Sikap"),
+    source: "Pertemuan 10-13, dua tugas per pertemuan",
+  },
 ];
 
 // ---------------------------------------------------------------------------
-// Data kosong & utilitas.
+// Data kosong & normalisasi.
 // ---------------------------------------------------------------------------
 
 export function emptyTugas3Data(): Tugas3Data {
   return { a: {}, b: {}, d1: {}, d2: [], d2Reviewed: false };
 }
 
-/** Normalisasi bentuk lama `a` (per minggu: {time, content}) ke Tugas3Data["a"]. */
+/** Data lama memakai kunci minggu ("10") sebagai slot lab. */
+export function normalizeSlotKey(week: string, slot?: Tugas3Slot | string): string {
+  if (!slot || !TUGAS3_SLOTS.includes(slot as Tugas3Slot)) return tugas3SlotKey(week, "lab");
+  return tugas3SlotKey(week, slot as Tugas3Slot);
+}
+
 export function normalizeTugas3A(a: any): Tugas3Data["a"] {
   const out: Tugas3Data["a"] = {};
   if (!a || typeof a !== "object") return out;
-  for (const [week, entry] of Object.entries(a as Record<string, any>)) {
+  for (const [key, entry] of Object.entries(a as Record<string, any>)) {
     if (!entry || typeof entry !== "object") continue;
-    // format langsung: {time, content} per minggu
     if ("time" in entry || "content" in entry) {
-      out[week] = { time: entry.time ?? "", content: entry.content ?? "" };
+      const week = key.split("-")[0] as string;
+      const slot = key.split("-")[1];
+      if (!TUGAS3_WEEKS.includes(week as Tugas3Week)) continue;
+      out[normalizeSlotKey(week, slot)] = { time: entry.time ?? "", content: entry.content ?? "" };
     }
   }
   return out;
 }
 
-/** Pemilihan data Tugas 3 dari bentuk mentah (misalnya dari jsonb). */
+export function normalizeTugas3D1(d1: any): Tugas3Data["d1"] {
+  const out: Tugas3Data["d1"] = {};
+  if (!d1 || typeof d1 !== "object") return out;
+  for (const [key, entry] of Object.entries(d1 as Record<string, any>)) {
+    if (!entry || typeof entry !== "object") continue;
+    const week = key.split("-")[0] as string;
+    const slot = key.split("-")[1];
+    if (!TUGAS3_WEEKS.includes(week as Tugas3Week)) continue;
+    out[normalizeSlotKey(week, slot)] = { status: entry.status ?? "", score: entry.score ?? null };
+  }
+  return out;
+}
+
 export function pickTugas3Data(data: any): Tugas3Data {
   return {
     a: normalizeTugas3A(data?.a),
     b: data?.b ?? {},
-    d1: data?.d1 ?? {},
-    d2: Array.isArray(data?.d2) ? data.d2 : [],
+    d1: normalizeTugas3D1(data?.d1),
+    d2: Array.isArray(data?.d2)
+      ? data.d2.map((entry: any) => {
+          const [week, slot] = String(entry?.week ?? "").split("-");
+          return {
+            week: TUGAS3_WEEKS.includes(week as Tugas3Week) ? week : "10",
+            slot: TUGAS3_SLOTS.includes(entry?.slot as Tugas3Slot) ? entry.slot : (TUGAS3_SLOTS.includes(slot as Tugas3Slot) ? slot : "lab"),
+            code: entry?.code ?? "P1",
+            note: typeof entry?.note === "string" ? entry.note : "",
+          };
+        })
+      : [],
     d2Reviewed: Boolean(data?.d2Reviewed),
   };
 }
@@ -254,17 +321,21 @@ function round2(value: number) {
   return Math.round(value * 100) / 100;
 }
 
+export function getTugas3SlotEntry(data: Tugas3Data, week: string, slot: Tugas3Slot): SlotEntry {
+  return data.a[tugas3SlotKey(week, slot)] ?? { time: "", content: "" };
+}
+
 // ---------------------------------------------------------------------------
-// Perhitungan A1/A2 (dari status pengumpulan minggu ke-10 dan ke-11).
+// Perhitungan A1/A2 dari delapan slot pengumpulan.
 // ---------------------------------------------------------------------------
 
 function calcA1Records(data: Tugas3Data): { late: number; kurang: number; recorded: boolean } {
   let late = 0;
   let kurang = 0;
   let recorded = true;
-  for (const week of TUGAS3_WEEKS) {
-    const entry = data.a[week];
-    if (!entry || !entry.time || !entry.content) {
+  for (const { week, slot } of allTugas3Slots()) {
+    const entry = getTugas3SlotEntry(data, week, slot);
+    if (!entry.time || !entry.content) {
       recorded = false;
       continue;
     }
@@ -276,23 +347,23 @@ function calcA1Records(data: Tugas3Data): { late: number; kurang: number; record
 
 export function calcA1(data: Tugas3Data): number | null {
   const { late, recorded } = calcA1Records(data);
-  return recorded ? Math.max(0, 10 - late * 2) : null;
+  return recorded ? round2(Math.max(0, 10 - late * TUGAS3_SLOT_PENALTY)) : null;
 }
 
 export function calcA2(data: Tugas3Data): number | null {
   const { kurang, recorded } = calcA1Records(data);
-  return recorded ? Math.max(0, 10 - kurang * 2) : null;
+  return recorded ? round2(Math.max(0, 10 - kurang * TUGAS3_SLOT_PENALTY)) : null;
 }
 
 // ---------------------------------------------------------------------------
-// Perhitungan D1 (rata-rata skor minggu yang diikuti) & D2 (deduction).
+// Perhitungan D1 (rata-rata delapan slot) dan D2 (deduction).
 // ---------------------------------------------------------------------------
 
 export function calcD1(data: Tugas3Data): { score: number | null; manualReview: boolean; recorded: boolean } {
   let recorded = true;
   const attendedScores: number[] = [];
-  for (const week of TUGAS3_WEEKS) {
-    const entry = data.d1[week];
+  for (const { week, slot } of allTugas3Slots()) {
+    const entry = data.d1[tugas3SlotKey(week, slot)];
     if (!entry || !entry.status) {
       recorded = false;
       continue;
@@ -301,7 +372,6 @@ export function calcD1(data: Tugas3Data): { score: number | null; manualReview: 
       if (entry.score === null) recorded = false;
       else attendedScores.push(entry.score);
     }
-    // izin/alpa: tanpa skor pada minggu itu.
   }
   if (!attendedScores.length && recorded) return { score: null, manualReview: true, recorded };
   if (!recorded) return { score: null, manualReview: false, recorded };
@@ -374,7 +444,6 @@ function ensure(condition: unknown, message: string): asserts condition {
 const TIME_VALUES: TimeStatus[] = ["", "on-time", "late", "missing"];
 const CONTENT_VALUES: ContentStatus[] = ["", "suitable", "lacking", "unreadable", "missing"];
 const ATTENDANCE_VALUES: AttendanceStatus[] = ["", "hadir", "izin", "alpa"];
-const TUGAS3_WEEKS_LIST = TUGAS3_WEEKS as readonly string[];
 
 export function validateTugas3(data: Tugas3Data) {
   ensure(
@@ -382,16 +451,13 @@ export function validateTugas3(data: Tugas3Data) {
     "Data penilaian tidak valid.",
   );
   ensure(typeof data.d2Reviewed === "boolean", "Status pemeriksaan pelanggaran tidak valid.");
-  for (const [week, entry] of Object.entries(data.a)) {
-    ensure(TUGAS3_WEEKS_LIST.includes(week) && entry && typeof entry === "object", `Status pengumpulan minggu ${week} tidak valid.`);
+  for (const [key, entry] of Object.entries(data.a)) {
+    ensure(allTugas3Slots().some((slot) => slot.key === key) && entry && typeof entry === "object", `Status pengumpulan ${key} tidak valid.`);
     const s = entry as SlotEntry;
-    ensure(
-      TIME_VALUES.includes(s.time) && CONTENT_VALUES.includes(s.content),
-      `Status pengumpulan minggu ${week} tidak valid.`,
-    );
+    ensure(TIME_VALUES.includes(s.time) && CONTENT_VALUES.includes(s.content), `Status pengumpulan ${key} tidak valid.`);
   }
   for (const [code, entry] of Object.entries(data.b)) {
-    const aspect = TUGAS3_ASPECTS.find((item) => item.code === code && item.criteria);
+    const aspect = TUGAS3_CRITERION_ASPECTS.find((item) => item.code === code);
     ensure(aspect && entry && typeof entry.note === "string" && entry.note.length <= 5000, `Aspek ${code} tidak valid.`);
     if (entry.score === null) continue;
     ensure(!!entry.level, `Kategori ${code} belum dipilih.`);
@@ -402,22 +468,19 @@ export function validateTugas3(data: Tugas3Data) {
       `Skor ${code} harus dalam rentang ${entry.level} (0-${aspect!.max}).`,
     );
   }
-  for (const [week, entry] of Object.entries(data.d1)) {
-    ensure(
-      TUGAS3_WEEKS_LIST.includes(week) && entry && ATTENDANCE_VALUES.includes(entry.status),
-      `Status kehadiran minggu ${week} tidak valid.`,
-    );
+  for (const [key, entry] of Object.entries(data.d1)) {
+    ensure(allTugas3Slots().some((slot) => slot.key === key) && entry && ATTENDANCE_VALUES.includes(entry.status), `Status kehadiran ${key} tidak valid.`);
     if (entry.status === "hadir") {
-      ensure(Number.isInteger(entry.score) && entry.score! >= 0 && entry.score! <= 10, `Skor D1 minggu ${week} harus 0-10.`);
+      ensure(Number.isInteger(entry.score) && entry.score! >= 0 && entry.score! <= 10, `Skor D1 ${key} harus 0-10.`);
     }
-    ensure(
-      entry.status !== "izin" || entry.score === null,
-      "Pertemuan izin sah tidak memiliki skor manual.",
-    );
+    ensure(entry.status !== "izin" || entry.score === null, "Pertemuan izin sah tidak memiliki skor manual.");
   }
   for (const entry of data.d2) {
     ensure(
-      entry && TUGAS3_WEEKS_LIST.includes(entry.week) && TUGAS3_VIOLATIONS.some((item) => item.code === entry.code),
+      entry &&
+        TUGAS3_WEEKS.includes(entry.week as Tugas3Week) &&
+        TUGAS3_SLOTS.includes(entry.slot) &&
+        TUGAS3_VIOLATIONS.some((item) => item.code === entry.code),
       "Catatan pelanggaran tidak valid.",
     );
     ensure(typeof entry.note === "string" && entry.note.length <= 1000, "Catatan pelanggaran terlalu panjang.");
