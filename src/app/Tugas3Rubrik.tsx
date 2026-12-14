@@ -71,7 +71,7 @@ export default function Tugas3Rubrik() {
       </Card>
 
       {data.groups.map((group) => {
-        const groupAspects = data.aspects.filter((a) => a.group === group.name);
+        const groupAspects = group.aspects;
         return (
           <Card key={group.code} className="mb-6 overflow-hidden">
             <div

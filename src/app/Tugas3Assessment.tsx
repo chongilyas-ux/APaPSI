@@ -119,7 +119,7 @@ export default function Tugas3Assessment() {
   const position = classmates.findIndex((item) => item.id === student.id);
   const deductions = deductionByCode(data);
   const totalDeduction = Object.values(deductions).reduce((a, b) => a + b, 0);
-  const substansiAspects = TUGAS3_ASPECTS.filter((a) => a.group === "Substansi" && a.criteria);
+  const criterionAspects = TUGAS3_ASPECTS.filter((a) => a.criteria && a.code !== "D1");
   const sikapAspects = TUGAS3_ASPECTS.filter((a) => a.group === "Sikap" && a.code === "D1");
 
   return (
@@ -277,7 +277,7 @@ export default function Tugas3Assessment() {
             )}
 
             {(tab === "Substansi" || tab === "Tata Tulis") &&
-              substansiAspects
+              criterionAspects
                 .filter((aspect) => (tab === "Substansi" ? aspect.group === "Substansi" : aspect.code === "C"))
                 .map((aspect) => {
                   const score = data.b[aspect.code] ?? { level: "", score: null, note: "" };
