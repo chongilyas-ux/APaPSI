@@ -329,20 +329,33 @@ export function getTugas3SlotEntry(data: Tugas3Data, week: string, slot: Tugas3S
 // Perhitungan A1/A2 dari delapan slot pengumpulan.
 // ---------------------------------------------------------------------------
 
-function calcA1Records(data: Tugas3Data): { late: number; kurang: number; recorded: boolean } {
+/** A1 dihitung dari status waktu saja. A2 dihitung dari status isi saja. */
+function calcA1Records(data: Tugas3Data): { late: number; recorded: boolean } {
   let late = 0;
-  let kurang = 0;
   let recorded = true;
   for (const { week, slot } of allTugas3Slots()) {
     const entry = getTugas3SlotEntry(data, week, slot);
-    if (!entry.time || !entry.content) {
+    if (!entry.time) {
       recorded = false;
       continue;
     }
     if (entry.time === "late" || entry.time === "missing") late++;
+  }
+  return { late, recorded };
+}
+
+function calcA2Records(data: Tugas3Data): { kurang: number; recorded: boolean } {
+  let kurang = 0;
+  let recorded = true;
+  for (const { week, slot } of allTugas3Slots()) {
+    const entry = getTugas3SlotEntry(data, week, slot);
+    if (!entry.content) {
+      recorded = false;
+      continue;
+    }
     if (entry.content === "lacking" || entry.content === "unreadable" || entry.content === "missing") kurang++;
   }
-  return { late, kurang, recorded };
+  return { kurang, recorded };
 }
 
 export function calcA1(data: Tugas3Data): number | null {
@@ -351,7 +364,7 @@ export function calcA1(data: Tugas3Data): number | null {
 }
 
 export function calcA2(data: Tugas3Data): number | null {
-  const { kurang, recorded } = calcA1Records(data);
+  const { kurang, recorded } = calcA2Records(data);
   return recorded ? round2(Math.max(0, 10 - kurang * TUGAS3_SLOT_PENALTY)) : null;
 }
 
